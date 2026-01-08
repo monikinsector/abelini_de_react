@@ -36,8 +36,7 @@ jobs:
         run: node scripts/critical-issue-check.js
 
       # SonarCloud (MAIN ONLY)
-      - name: SonarCloud Scan (main only)
-        if: github.ref_name == 'main'
+      - name: SonarCloud Scan (all branches)
         uses: SonarSource/sonarcloud-github-action@refs/heads/master
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
