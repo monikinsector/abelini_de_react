@@ -1,9 +1,10 @@
-import {redirect} from 'react-router';
-import type {Route} from './+types/account.$';
+// import {redirect} from 'react-router';
+// import type {Route} from './+types/account.$';
 
-// fallback wild card for all unauthenticated routes in account section
-export async function loader({context}: Route.LoaderArgs) {
-  context.customerAccount.handleAuthStatus();
+// // fallback wild card for all unauthenticated routes in account section
+// export async function loader({context}: Route.LoaderArgs) {
+export async function loader() {
+  // context.customerAccount.handleAuthStatus();
 
-  return redirect('/account');
+  // return redirect('/account');
 }
