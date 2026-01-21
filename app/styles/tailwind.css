@@ -88,5 +88,6 @@ button.theme_button_hmenu {
     @apply bg-black text-white font-bold text-[1rem] py-1 px-12 border border-black rounded-[24px] cursor-pointer hover:bg-transparent hover:text-black hover:border-black transition-all duration-450;
 }
 
-
-
+input.form-input, select.form-input {
+    @apply bg-white text-black text-[1rem] border border-gray-300 rounded-[24px] p-3;
+}
