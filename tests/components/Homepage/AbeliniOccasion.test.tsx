@@ -9,9 +9,7 @@ type MockOn = jest.Mock & { callbacks?: Record<string, () => void> };
 
 const mockOn: MockOn = jest.fn((event, callback) => {
   // Store callbacks for testing
-  if (!mockOn.callbacks) {
-    mockOn.callbacks = {};
-  }
+  mockOn.callbacks ??= {};
   mockOn.callbacks[event] = callback;
 });
 
@@ -109,14 +107,14 @@ const findSelectCallback = (): (() => void) | undefined => {
 
 const testPreviousButtonClick = (button: HTMLElement): void => {
   expect(button).toBeInTheDocument();
-  if (!button.hasAttribute('disabled')) {
-    mockScrollPrev.mockClear();
-    fireEvent.click(button);
-    expect(mockScrollPrev).toHaveBeenCalledTimes(1);
-  } else {
+  if (button.hasAttribute('disabled')) {
     mockScrollPrev.mockClear();
     fireEvent.click(button);
     expect(mockScrollPrev).not.toHaveBeenCalled();
+  } else {
+    mockScrollPrev.mockClear();
+    fireEvent.click(button);
+    expect(mockScrollPrev).toHaveBeenCalledTimes(1);
   }
 };
 
