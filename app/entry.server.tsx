@@ -30,7 +30,7 @@ export default async function handleRequest(
   
   // Add script-src for widget scripts
   // Zendesk: Allows loading the snippet.js script from zdassets.com
-  const scriptSrcMatch = baseHeader.match(/script-src[^;]+/);
+  const scriptSrcMatch = /script-src[^;]+/.exec(baseHeader);
   if (scriptSrcMatch) {
     header = header.replace(
       /(script-src[^;]+)/,
@@ -48,7 +48,7 @@ export default async function handleRequest(
   
   // Add style-src for Google Fonts, eTrusted widget, and Zendesk
   // Zendesk: Allows loading widget styles from zdassets.com
-  const styleSrcMatch = header.match(/style-src[^;]+/);
+  const styleSrcMatch = /style-src[^;]+/.exec(header);
   if (styleSrcMatch) {
     header = header.replace(
       /(style-src[^;]+)/,
@@ -59,7 +59,7 @@ export default async function handleRequest(
   }
   
   // Add font-src for Google Fonts
-  const fontSrcMatch = header.match(/font-src[^;]+/);
+  const fontSrcMatch = /font-src[^;]+/.exec(header);
   if (fontSrcMatch) {
     header = header.replace(
       /(font-src[^;]+)/,
@@ -72,7 +72,7 @@ export default async function handleRequest(
   // Add connect-src for widget API calls and WebSocket connections
   // Zendesk: Allows API calls to zendesk.com, zdassets.com, and WebSocket connections to zopim.com
   // Required for chat widget to establish real-time connections
-  const connectSrcMatch = header.match(/connect-src[^;]+/);
+  const connectSrcMatch = /connect-src[^;]+/.exec(header);
   if (connectSrcMatch) {
     header = header.replace(
       /(connect-src[^;]+)/,
@@ -83,7 +83,7 @@ export default async function handleRequest(
 
   }
 
-  const imgSrcMatch = header.match(/img-src[^;]+/);
+  const imgSrcMatch = /img-src[^;]+/.exec(header);
   if (imgSrcMatch) {
     header = header.replace(
       /(img-src[^;]+)/,
@@ -97,7 +97,7 @@ export default async function handleRequest(
   
   // Add frame-src for Trustpilot and Zendesk iframes
   // Zendesk: Allows embedding the chat widget iframe from zendesk.com and zdassets.com
-  const frameSrcMatch = header.match(/frame-src[^;]+/);
+  const frameSrcMatch = /frame-src[^;]+/.exec(header);
   if (frameSrcMatch) {
     header = header.replace(
       /(frame-src[^;]+)/,
