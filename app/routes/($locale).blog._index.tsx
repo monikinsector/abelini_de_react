@@ -1,5 +1,5 @@
-import {Link, useLoaderData} from 'react-router';
-import type {Route} from './+types/blogs._index';
+import {useLoaderData} from 'react-router';
+import type {Route} from './+types/blog._index';
 import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import type {BlogsQuery, ArticleItemFragment} from 'storefrontapi.generated';
