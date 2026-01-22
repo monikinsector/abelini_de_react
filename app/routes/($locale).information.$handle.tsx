@@ -1,9 +1,10 @@
 import {useLoaderData} from 'react-router';
-import type {Route} from './+types/pages.$handle';
+import type {Route} from './+types/information.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {InformationContent} from '~/components/Information/InformationContent';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
+  return [{title: `Abelini | ${data?.page.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -29,6 +30,8 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
     context.storefront.query(PAGE_QUERY, {
       variables: {
         handle: params.handle,
+        language: context.storefront.i18n?.language,
+        country: context.storefront.i18n?.country,
       },
     }),
     // Add other queries here, so that they are loaded in parallel
@@ -57,14 +60,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Page() {
   const {page} = useLoaderData<typeof loader>();
 
-  return (
-    <div className="page">
-      <header>
-        <h1>{page.title}</h1>
-      </header>
-      <main dangerouslySetInnerHTML={{__html: page.body}} />
-    </div>
-  );
+  return <InformationContent page={page} />;
 }
 
 const PAGE_QUERY = `#graphql
