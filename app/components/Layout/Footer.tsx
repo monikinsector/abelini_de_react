@@ -88,7 +88,7 @@ function FooterMenu() {
             materials. For further information on how we manage your data,
             please see our{' '}
             <a
-              href="/privacy-policy"
+              href="information/privacy-policy"
               className="underline font-medium text-primary hover:opacity-70 transition-opacity"
             >
               Privacy Notice
