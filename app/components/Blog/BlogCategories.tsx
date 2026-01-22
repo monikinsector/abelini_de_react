@@ -26,7 +26,7 @@ export function BlogCategories({
         <h2>All Articles</h2>
       </Link>
       {/* Show all blogs without pagination to avoid conflicts with articles pagination */}
-      {blogs.nodes.map((blog: BlogNode) => (
+      {blogs?.nodes?.map((blog: BlogNode) => (
         <Link
           className={`blog ${selectedBlogHandle === blog.handle ? 'active' : ''}`}
           key={blog.handle}
