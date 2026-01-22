@@ -34,6 +34,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['.tryhydrogen.dev', 'liz-beaverish-duncishly.ngrok-free.dev'],
+    allowedHosts: ['.tryhydrogen.dev', 'liz-beaverish-duncishly.ngrok-free.dev', 'skidproof-frida-nonagglomerative.ngrok-free.dev'],
   },
 });

@@ -25,7 +25,7 @@ export const topbarIconContent = {
         name: "Login",
         icon: '/assets/images/icons/user.svg',
         mobileIcon: '/assets/images/icons/user.svg',
-        href: '/login',
+        href: '/account/login',
     },
     "Wish List": {
         id: 5,
