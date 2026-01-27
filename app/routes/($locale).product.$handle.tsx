@@ -10,10 +10,101 @@ import ReviewBox from '~/components/Product/ReviewBox';
 import RelatedMatchingProducts from '~/components/Product/RelatedMatchingProducts';
 import SeenOn from '~/components/Product/SeenOnSection';
 import MobileOptionAccordion from '~/components/Product/MobileOptionsAccordion';
+import type { Route } from './+types/($locale).product.$handle';
+import { useLoaderData } from 'react-router';
 
 type Props = {};
 
+export const meta: Route.MetaFunction = ({data, location}) => {
+  // Use canonical URL from loader data, or construct from location
+  const canonicalUrl = data?.product.seo?.canonical || location.pathname;
+
+  return [
+    {
+      title: data?.product.seo?.title || 'Abelini - Buy Diamond Jewellery Online | UK Jewellers - Abelini',
+    },
+    {
+      name: 'description',
+      content: data?.product.seo?.description || 'Abelini is UK\'s leading online Jewellery store for Diamond Engagement Rings, Earrings, Bracelets, Pendants, Necklaces and Diamond Rings. All our jewellery is made in a well-established workshop by our in-house craftsmen.',
+    },
+    {
+      rel: 'canonical',
+      href: canonicalUrl,
+    },
+    ...(data?.product.seo?.noindex
+      ? [
+          {
+            name: 'robots',
+            content: 'noindex, nofollow',
+          },
+        ]
+      : []),
+  ];
+};
+
+export async function loader({context, params}: Route.LoaderArgs) {
+  const {handle} = params;
+  const {storefront, env} = context;
+
+  if (!handle) {
+    throw new Response('Product handle missing', {status: 400});
+  }
+
+  const API_TOKEN = env?.SWAGGER_API_AUTH;
+  if (!API_TOKEN) {
+    throw new Error('SWAGGER_API_AUTH environment variable is not set');
+  }
+
+  const erpResponse = await fetch(
+    `${env?.SWAGGER_API_URL}api/seo_url_shopify_id.php`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${API_TOKEN}`,
+      },
+      body: JSON.stringify({
+        handle: 'gb',
+        keyword: handle,
+        key: 'product_id',
+      }),
+    },
+  );
+
+
+  if (!erpResponse.ok) {
+    throw new Error(`ERP API failed: ${erpResponse.statusText}`);
+  }
+
+  const erpData = (await erpResponse.json()) as {
+    shopify_id?: string;
+  };
+
+  console.log("ERP Data:", erpData);
+  if (!erpData.shopify_id) {
+    throw new Response('Product not found in ERP', {status: 404});
+  }
+
+ 
+  const productGid = `gid://shopify/Product/${erpData.shopify_id}`;
+
+  const {product} = await storefront.query(PRODUCT_FULL_DETAILS_QUERY, {
+    variables: {
+      id: productGid,
+    },
+  });
+
+  if (!product) {
+    throw new Response('Product not found in Shopify', {status: 404});
+  }
+
+  return {
+    product,
+  };
+}
+
 const ProductDetail = (props: Props) => {
+  const {product} = useLoaderData<typeof loader>();
   const breadcrumbs = [
     {label: 'Home', href: '/'},
     {label: 'Engagement Rings', href: '/engagement-rings'},
@@ -64,7 +155,7 @@ const ProductDetail = (props: Props) => {
             <div className="flex-1">
               <ProductDetails
                 title={
-                  'Low Set Round 9k White Gold Lab Grown Diamond Classic Solitaire Engagement Rings'
+                  product.title
                 }
                 sku="RINE3170-BD-RND"
                 reviewsText="12000+ Customer Reviews"
@@ -93,17 +184,7 @@ const ProductDetail = (props: Props) => {
             </div>
 
             <p className="text-[#626262] text-[12.8px] pt-2 leading-[1.5] pb-4">
-              Introducing our Classic Solitaire Engagement Rings, available in
-              9K or 18K white, yellow, rose gold or platinum. Choose from a
-              range of stone types including Natural Diamond, Lab Grown Diamond,
-              Moissanite, Black Diamond, Amethyst, Ruby, Emerald, Blue Sapphire,
-              Garnet, Aquamarine, Citrine, Peridot, Topaz and Tourmaline.
-              Customise your ring with diamonds ranging from 0.20ct to 10.00ct,
-              with options for D to I colour and IF to I1 clarity grades. Select
-              from a variety of shapes such as Round, Princess, Emerald,
-              Asscher, Oval, Pear, Heart, Marquise and Cushion. This timeless
-              design is perfect for engagement rings that will be cherished for
-              a lifetime.
+              {product.description}
             </p>
 
             {/* Product information and product dimensions */}
@@ -233,3 +314,102 @@ const ProductDetail = (props: Props) => {
 };
 
 export default ProductDetail;
+
+export const PRODUCT_FULL_DETAILS_QUERY = `#graphql
+  query ProductFullDetails{
+    product(id: "gid://shopify/Product/8676188848151") {
+      id
+      title
+      handle
+      description
+      descriptionHtml
+      vendor
+      productType
+      tags
+      availableForSale
+      createdAt
+      updatedAt
+
+      seo {
+        title
+        description
+      }
+
+      featuredImage {
+        id
+        url
+        altText
+        width
+        height
+      }
+
+      images(first: 20) {
+        nodes {
+          id
+          url
+          altText
+          width
+          height
+        }
+      }
+
+      options {
+        id
+        name
+        values
+      }
+
+      variants(first: 50) {
+        nodes {
+          id
+          title
+          sku
+          availableForSale
+          selectedOptions {
+            name
+            value
+          }
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
+          image {
+            url
+            altText
+          }
+        }
+      }
+
+      priceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+        maxVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+
+      metafields(
+        identifiers: [
+          { namespace: "custom", key: "color" }
+          { namespace: "custom", key: "option_json" }
+          { namespace: "custom", key: "minimum_price_json" }
+          { namespace: "custom", key: "breadcrumb" }
+        ]
+      ) {
+        id
+        namespace
+        key
+        type
+        value
+      }
+        
+    }
+  }
+`;
