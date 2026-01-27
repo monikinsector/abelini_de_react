@@ -259,7 +259,7 @@ const Review = () => {
                         <div className="text-center relative overflow-hidden flex flex-col">
                           {/* Star Rating Section */}
                           <div className="flex justify-center mt-3 gap-1">
-                            {[...Array(5)].map((_, index) => (
+                            {[...new Array(5)].map((_, index: number) => (
                               <Image 
                                 key={`${review.review_id}-star-${index}`}
                                 src="/assets/images/icons/star.svg" 

@@ -87,10 +87,10 @@ export default async function handleRequest(
   if (imgSrcMatch) {
     header = header.replace(
       /(img-src[^;]+)/,
-      `$1 https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`
+      `$1 https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl https://cdn.shopify.com/ data:`
     );
   } else {
-    header = header + `; img-src 'self' https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`;
+    header = header + `; img-src 'self' https://cdn.shopify.com/ https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`;
   }
 
   header = header.replace(/;;+/g, ';'); // Remove double semicolons
