@@ -2,14 +2,14 @@ import { topbarIconContent } from './common.data';
 import { Link } from 'react-router';
 import { Image } from '@shopify/hydrogen';
 
+export type TopbarIconContentData = "Phone" | "Location" | "Abelini" | "Login" | "Wish List" | "Cart" | "Account";
 type TopbarIconContentProps = {
-    data: ("Phone" | "Location" | "Abelini" | "Login" | "Wish List" | "Cart")[];
+    data: TopbarIconContentData[];
     isDesktop: boolean;
     phone?: string;
 };
 
 function TopbarIconContent({data, isDesktop, phone}: Readonly<TopbarIconContentProps>) {
-    
   return (
         data.map((item) => {
             const {name, icon, mobileIcon, href, id} = topbarIconContent[item];

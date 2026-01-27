@@ -20,6 +20,13 @@ export const topbarIconContent = {
         mobileIcon: '/assets/images/abl-logo-plain.svg',
         href: '/',
     },
+    "Account": {
+        id: 4,
+        name: "Account",
+        icon: '/assets/images/icons/user.svg',
+        mobileIcon: '/assets/images/icons/user.svg',
+        href: '/account',
+    },
     "Login": {
         id: 4,
         name: "Login",

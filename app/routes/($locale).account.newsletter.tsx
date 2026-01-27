@@ -1,35 +1,20 @@
 import NewsletterSubs from '~/components/Profile/Account/Newsletter';
 import type {Route} from './+types/($locale).account.newsletter';
 import ProfileBreadcrumbs from '~/components/Profile/Common/Breadcrumbs';
-import { redirect } from 'react-router';
 
 export async function action({request, context}: Route.ActionArgs) {
-  // 1️⃣ Ensure user is logged in
-  const isLoggedIn = await context.customerAccount.isLoggedIn();
-  if (!isLoggedIn) {
-    return redirect('/account/login');
-  }
-
+  const {customerAccount} = context;
   const formData = await request.formData();
   const subscribe = formData.get('subscribe') === 'true';
 
-  const mutation = subscribe ? CUSTOMER_SUBSCRIBE_MUTATION : CUSTOMER_UNSUBSCRIBE_MUTATION;
-  const result = await context.customerAccount.mutate(mutation);
+  const customerMutation = subscribe ? CUSTOMER_MARKETING_SUBSCRIBE_MUTATION : COSTUMER_MARKETING_UNSUBSCRIBE_MUTATION;
+  await customerAccount.mutate(
+    customerMutation,
+  );
 
-  const errors = subscribe
-    ? result.data?.customerEmailMarketingSubscribe?.userErrors
-    : result.data?.customerEmailMarketingUnsubscribe?.userErrors;
-
-    if (errors?.length) {
-      return {ok: false, errors, status: 400};
-    }
-    
-  
-  console.log("Subscribe", subscribe);
-  // ✅ Success
   return {
-    ok: true,
-    subscribed: subscribe,
+    message: subscribe ? 'You have successfully subscribed to our newsletter!' : 'You have successfully unsubscribed from our newsletter!',
+    success: true,
   }
 }
 
@@ -39,14 +24,17 @@ export const meta: Route.MetaFunction = () => {
 };
 
 
-export async function loader({context}: Route.LoaderArgs) {
-  // context.customerAccount.handleAuthStatus();
+export async function loader({context, request}: Route.LoaderArgs) {
+  await context.customerAccount.handleAuthStatus();
+  const customer = await context.customerAccount.query(
+    CUSTOMER_ID_QUERY,
+  );
+  const user = customer.data?.customer;
 
-  return {};
+  return {marketingState: user?.emailAddress?.marketingState};
 }
 
 export default function Addresses() {
-
   return (
     <div>
       <ProfileBreadcrumbs title='My Account'/>
@@ -55,11 +43,28 @@ export default function Addresses() {
   );
 }
 
-const CUSTOMER_SUBSCRIBE_MUTATION = `#graphql
- mutation customerEmailMarketingSubscribe {
-  customerEmailMarketingSubscribe {
+
+const CUSTOMER_MARKETING_SUBSCRIBE_MUTATION = `#graphql
+  mutation customerEmailMarketingSubscribe {
+    customerEmailMarketingSubscribe {
+      emailAddress {
+        emailAddress
+        marketingState
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+const COSTUMER_MARKETING_UNSUBSCRIBE_MUTATION = `#graphql
+  mutation customerEmailMarketingUnsubscribe {
+  customerEmailMarketingUnsubscribe {
     emailAddress {
-      email
+      emailAddress
+      marketingState
     }
     userErrors {
       field
@@ -69,16 +74,32 @@ const CUSTOMER_SUBSCRIBE_MUTATION = `#graphql
 }
 `;
 
-const CUSTOMER_UNSUBSCRIBE_MUTATION = `#graphql
-mutation customerEmailMarketingUnsubscribe {
-  customerEmailMarketingUnsubscribe {
-    emailAddress {
-      email
-    }
-    userErrors {
-      field
-      message
+
+const CUSTOMER_ID_QUERY = `#graphql
+  query CustomerId {
+    customer {
+      id
+      firstName
+      lastName
+      emailAddress {
+        emailAddress
+        marketingState
+      }
+      addresses(first: 10) {
+        edges {
+          node {
+            id
+            firstName
+            lastName
+            address1
+            address2
+            city
+            province
+            country
+            zip
+          }
+        }
+      }
     }
   }
-}
 `;

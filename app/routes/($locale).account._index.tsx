@@ -22,11 +22,8 @@ export async function loader({context, request}: Route.LoaderArgs) {
 
 
 export default function Account() {
-  const consent = useLoaderData<typeof loader>();
-
   return (
     <div>
-      <pre>{JSON.stringify(consent, null, 4)}</pre>
       <ProfileBreadcrumbs title="My Account" />
       <AccountSection />
     </div>

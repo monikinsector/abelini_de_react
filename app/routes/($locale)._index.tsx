@@ -79,6 +79,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
       );
     }
   }
+  
+  const isLoggedIn = await context.customerAccount.isLoggedIn();
+  console.log("isLoggedIn", isLoggedIn);
 
   return {
     heroBannerMetaobject: heroBannerMetaobject as HeroBannerProps,

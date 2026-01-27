@@ -1,7 +1,11 @@
 import { Image } from "@shopify/hydrogen";
-import TopbarIconContent from "../Common/TopbarIconContent";
+import TopbarIconContent, { type TopbarIconContentData } from "../Common/TopbarIconContent";
+import { useLoaderData } from "react-router";
+import { useMemo } from "react";
 
 function Header({globalPhone}: Readonly<{globalPhone: string}>) {
+  const {isLoggedIn} = useLoaderData<{isLoggedIn: boolean}>()
+  const TopbarIconContentData: TopbarIconContentData[] = useMemo(() => isLoggedIn ? ["Account", "Wish List", "Cart"] : ["Login", "Wish List", "Cart"], [isLoggedIn])
   return (
     <>
       {/* Desktop navigation */}
@@ -21,7 +25,7 @@ function Header({globalPhone}: Readonly<{globalPhone: string}>) {
             <Image src="/assets/images/abelini_logo_dark.svg" alt="Abelini Logo" className="max-w-60"/>
           </div>
           <div className="flex gap-6">
-            <TopbarIconContent data={["Login", "Wish List", "Cart"]} isDesktop={true}/>
+            <TopbarIconContent data={TopbarIconContentData} isDesktop={true}/>
           </div>
         </div>
       </nav>

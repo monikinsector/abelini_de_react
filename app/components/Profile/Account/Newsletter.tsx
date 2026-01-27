@@ -1,7 +1,20 @@
-import { useFetcher } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useFetcher, useLoaderData } from "react-router";
+
 
 function NewsletterSubs() {
+  const {marketingState} = useLoaderData<{marketingState: string}>();
   const fetcher = useFetcher();
+
+  const [toastMessage, setToastMessage] = useState<string>("");
+
+  useEffect(() => {
+    console.log("fetcher.data", fetcher.data)
+    if (fetcher.data?.success) {
+      setToastMessage(fetcher.data.message);
+    }
+  }, [fetcher.data]);
+  
 
   return (
     <fetcher.Form
@@ -9,7 +22,9 @@ function NewsletterSubs() {
       action="/account/newsletter"
       className="container mx-auto max-w-5xl my-12 px-5"
     >
-      <h2 className="text-[1rem] font-medium mb-2">
+      {/* For the toast on successful subscription/unsubscription */}
+      {toastMessage && <div className="toast-success">{toastMessage}</div>}
+      <h2 className="text-[1.25rem] font-medium mb-2">
         Subscribe
       </h2>
 
@@ -19,6 +34,7 @@ function NewsletterSubs() {
             type="radio"
             name="subscribe"
             value="true"
+            defaultChecked={marketingState === 'SUBSCRIBED'}
             className="w-4 h-4 cursor-pointer"
           />
           <span className="text-[0.95rem]">Yes</span>
@@ -29,17 +45,17 @@ function NewsletterSubs() {
             type="radio"
             name="subscribe"
             value="false"
-            defaultChecked
             className="w-4 h-4 cursor-pointer"
+            defaultChecked={marketingState === 'UNSUBSCRIBED'}
           />
           <span className="text-[0.95rem]">No</span>
         </label>
       </div>
 
       <div className="flex gap-4 justify-between mt-8">
-        <button type="button" className="btn-black">
+        <Link to="/account" className="btn-black">
           Back
-        </button>
+        </Link>
 
         <button
           type="submit"

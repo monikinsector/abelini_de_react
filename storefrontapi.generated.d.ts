@@ -357,6 +357,22 @@ export type MetaobjectQuery = {
   >;
 };
 
+export type EmailAddressFieldsQueryVariables = StorefrontAPI.Exact<{
+  [key: string]: never;
+}>;
+
+export type EmailAddressFieldsQuery = {
+  __type?: StorefrontAPI.Maybe<{
+    fields?: StorefrontAPI.Maybe<
+      Array<
+        Pick<StorefrontAPI.__Field, 'name' | 'description'> & {
+          type: Pick<StorefrontAPI.__Type, 'name' | 'kind'>;
+        }
+      >
+    >;
+  }>;
+};
+
 export type ArticleQueryVariables = StorefrontAPI.Exact<{
   articleHandle: StorefrontAPI.Scalars['String']['input'];
   blogHandle: StorefrontAPI.Scalars['String']['input'];
@@ -1211,6 +1227,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query Metaobject($id: ID!) {\n    metaobject(id: $id) {\n      id\n      type\n      fields {\n        key\n        value\n        reference {\n          ... on MediaImage {\n            image {\n              url\n              altText\n              width\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: MetaobjectQuery;
     variables: MetaobjectQueryVariables;
+  };
+  '#graphql\n  query EmailAddressFields {\n  __type(name: "CustomerEmailAddress") {\n    fields {\n      name\n      description\n      type {\n        name\n        kind\n      }\n    }\n  }\n}\n\n': {
+    return: EmailAddressFieldsQuery;
+    variables: EmailAddressFieldsQueryVariables;
   };
   '#graphql\n  query Article(\n    $articleHandle: String!\n    $blogHandle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    blog(handle: $blogHandle) {\n      handle\n      articleByHandle(handle: $articleHandle) {\n        handle\n        title\n        contentHtml\n        publishedAt\n        author: authorV2 {\n          name\n        }\n        image {\n          id\n          altText\n          url\n          width\n          height\n        }\n        seo {\n          description\n          title\n        }\n      }\n    }\n  }\n': {
     return: ArticleQuery;

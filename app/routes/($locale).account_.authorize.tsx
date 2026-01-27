@@ -1,5 +1,7 @@
-import type {Route} from './+types/account_.authorize';
+import { redirect } from 'react-router';
+import type {Route} from './+types/($locale).account_.authorize';
 
 export async function loader({context}: Route.LoaderArgs) {
-  return context.customerAccount.authorize();
+  await context.customerAccount.authorize();
+  return redirect('/account');
 }
