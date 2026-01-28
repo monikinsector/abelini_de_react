@@ -76,24 +76,34 @@ export default async function handleRequest(
   if (connectSrcMatch) {
     header = header.replace(
       /(connect-src[^;]+)/,
-      `$1 https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com https://instafeed.nfcube.com`
+      `$1 https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com https://instafeed.nfcube.com https://erp.abelini.com`
     );
   } else {
-    header = header + `; connect-src 'self' https://cdn.shopify.com/ https://monorail-edge.shopifysvc.com https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com http://localhost:* ws://localhost:* ws://127.0.0.1:* ws://*.tryhydrogen.dev:* https://instafeed.nfcube.com`;
+    header = header + `; connect-src 'self' https://cdn.shopify.com/ https://monorail-edge.shopifysvc.com https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com http://localhost:* ws://localhost:* ws://127.0.0.1:* ws://*.tryhydrogen.dev:* https://instafeed.nfcube.com https://erp.abelini.com`;
 
   }
 
   const imgSrcMatch = header.match(/img-src[^;]+/);
+  const EXTRA_IMG_SRCS = [
+    'https://cdn.shopify.com',
+    'https://*.cdninstagram.com',
+    'https://*.fbcdn.net',
+    'https://images.weserv.nl',
+    'data:',
+    'blob:',
+  ];
+  
   if (imgSrcMatch) {
     header = header.replace(
       /(img-src[^;]+)/,
-      `$1 https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`
+      `$1 ${EXTRA_IMG_SRCS.join(' ')}`
     );
   } else {
-    header = header + `; img-src 'self' https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`;
+    header += `; img-src 'self' ${EXTRA_IMG_SRCS.join(' ')}`;
   }
-
-  header = header.replace(/;;+/g, ';'); // Remove double semicolons
+  
+  header = header.replace(/;;+/g, ';');
+  
   
   // Add frame-src for Trustpilot and Zendesk iframes
   // Zendesk: Allows embedding the chat widget iframe from zendesk.com and zdassets.com

@@ -122,13 +122,6 @@ const CUSTOMER_ID_QUERY = `#graphql
         zip
         phoneNumber
       }
-      metafield(namespace: "custom", key: "wishlist") {
-        id
-        key
-        namespace
-        value
-        type
-      }
     }
   }
 `;

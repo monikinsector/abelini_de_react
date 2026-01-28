@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+import { useFetcher } from 'react-router';
 
 type DeleteConfirmModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  id: string;
 };
 
-function DeleteConfirmModal({ isOpen, onClose, onConfirm }: DeleteConfirmModalProps) {
+function DeleteConfirmModal({ isOpen, onClose, id }: DeleteConfirmModalProps) {
+  const fetcher = useFetcher();
   const [isAnimating, setIsAnimating] = useState(false);
 
   // Close modal on ESC key press
@@ -29,6 +31,13 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm }: DeleteConfirmModalPr
       document.body.style.overflow = 'unset';
     };
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (fetcher.state === 'idle' && fetcher.data?.success) {
+      onClose();
+    }
+  }, [fetcher.state, fetcher.data]);
+  
 
   if (!isOpen) return null;
 
@@ -62,12 +71,15 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm }: DeleteConfirmModalPr
 
           <div className="flex gap-4 justify-center items-center">
             {/* YES button - white with border */}
-            <button
-              onClick={onConfirm}
+            <fetcher.Form method="delete" action="/checkout/wishlist">
+            <input type="hidden" name="id" value={id} />
+              <button
               className="btn-white !py-2"
+              disabled={fetcher.state === 'submitting'}
             >
-              YES
-            </button>
+              {fetcher.state === 'submitting' ? 'Removing...' : 'YES'}
+              </button>
+            </fetcher.Form>
 
             {/* NO button - black filled */}
             <button
