@@ -117,6 +117,7 @@ const ProductDetail = (props: Props) => {
 
   return (
     <>
+    {/* <pre>{JSON.stringify(product, null, 4)}</pre> */}
       <TopStickBar />
       <section id="product-detail">
         <div className="max-w-285 mx-auto">
