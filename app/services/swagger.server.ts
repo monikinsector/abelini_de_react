@@ -28,8 +28,7 @@ export interface SwaggerEnv {
 export async function fetchGoogleReviews(swaggerEnv: SwaggerEnv): Promise<SwaggerReviewResponse> {
     const API_URL = `${swaggerEnv?.SWAGGER_API_URL}api/google_review.php`;
     const API_TOKEN = `${swaggerEnv?.SWAGGER_API_AUTH}`;
-    console.log(API_URL);
-    console.log(API_TOKEN);
+    
     const res = await fetch(API_URL, {
         method: 'POST',
         headers: {
