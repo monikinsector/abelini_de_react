@@ -15,7 +15,7 @@ export const accountSections = [
                 href: "/checkout/cart"
             },{
                 name: "View your order history",
-                href: "/account/order-list"
+                href: "/account/orders"
             }
         ]
     },{

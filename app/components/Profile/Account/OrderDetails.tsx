@@ -1,4 +1,7 @@
 import React from 'react';
+import { Link, useLoaderData } from 'react-router';
+import { formatCurrency } from '~/lib/currency';
+import type { loader } from '~/routes/($locale).account.orders.$id';
 
 // Dummy order data - replace with actual data from props/loader
 const dummyOrderData = {
@@ -42,7 +45,7 @@ const dummyOrderData = {
 };
 
 function OrderDetails() {
-  const order = dummyOrderData;
+  const {orderDetails, id} = useLoaderData<typeof loader>();
 
   return (
     <section className="container mx-auto max-w-5xl px-5 my-8">
@@ -54,18 +57,18 @@ function OrderDetails() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-100 p-4 border border-gray-300 mb-6">
           <div>
             <p className="mb-2">
-              <span className="font-semibold">Order ID:</span> {order.orderId}
+              <span className="font-semibold">Order ID:</span> {id}
             </p>
             <p>
-              <span className="font-semibold">Date Added:</span> {order.dateAdded}
+              <span className="font-semibold">Date Added:</span> {new Date(orderDetails.createdAt).toLocaleDateString()}
             </p>
           </div>
           <div>
             <p className="mb-2">
-              <span className="font-semibold">Payment Method:</span> {order.paymentMethod}
+              <span className="font-semibold">Payment Method:</span> {orderDetails.transactions[0].type}
             </p>
             <p>
-              <span className="font-semibold">Shipping Method:</span> {order.shippingMethod}
+              <span className="font-semibold">Shipping Method:</span> 2 to 4 Working Weeks
             </p>
           </div>
         </div>
@@ -78,11 +81,12 @@ function OrderDetails() {
               <h3 className="font-semibold">Payment Address</h3>
             </div>
             <div className="p-4">
-              <p>{order.paymentAddress.name}</p>
-              <p>{order.paymentAddress.street}</p>
-              <p>{order.paymentAddress.city},</p>
-              <p>{order.paymentAddress.postalCode}</p>
-              <p>{order.paymentAddress.country}</p>
+              <p>{orderDetails.billingAddress.firstName + " " + orderDetails.billingAddress.lastName}</p>
+              <p>{orderDetails.billingAddress.address1}</p>
+              <p>{orderDetails.billingAddress.address2}</p>
+              <p>{orderDetails.billingAddress.city},</p>
+              <p>{orderDetails.billingAddress.zip}</p>
+              <p>{orderDetails.billingAddress.country}</p>
             </div>
           </div>
 
@@ -92,11 +96,12 @@ function OrderDetails() {
               <h3 className="font-semibold">Shipping Address</h3>
             </div>
             <div className="p-4">
-              <p>{order.shippingAddress.name}</p>
-              <p>{order.shippingAddress.street}</p>
-              <p>{order.shippingAddress.city},</p>
-              <p>{order.shippingAddress.postalCode}</p>
-              <p>{order.shippingAddress.country}</p>
+              <p>{orderDetails.shippingAddress.firstName + " " + orderDetails.shippingAddress.lastName}</p>
+              <p>{orderDetails.shippingAddress.address1}</p>
+              <p>{orderDetails.shippingAddress.address2}</p>
+              <p>{orderDetails.shippingAddress.city},</p>
+              <p>{orderDetails.shippingAddress.zip}</p>
+              <p>{orderDetails.shippingAddress.country}</p>
             </div>
           </div>
         </div>
@@ -122,24 +127,27 @@ function OrderDetails() {
               </tr>
             </thead>
             <tbody>
-              {order.products.map((product, index) => (
-                <tr key={index} className="border-t border-gray-300">
-                  <td className="py-4 px-4 border-r border-gray-300">
-                    <p className="font-medium mb-2">{product.name}</p>
-                    {product.details.map((detail, idx) => (
-                      <p key={idx} className="text-sm text-gray-600">
-                        · {detail.label}: {detail.value}
-                      </p>
-                    ))}
-                  </td>
-                  <td className="py-4 px-4 border-r border-gray-300">{product.model}</td>
-                  <td className="py-4 px-4 text-center border-r border-gray-300">
-                    {product.quantity}
-                  </td>
-                  <td className="py-4 px-4 border-r border-gray-300">${product.price.toFixed(1)}</td>
-                  <td className="py-4 px-4">${(product.price * product.quantity).toFixed(1)}</td>
-                </tr>
-              ))}
+              {orderDetails.lineItems.edges.map((product, index) => {
+                const {name, sku, quantity, price, totalPrice} = product.node;
+                return (
+                  <tr key={index} className="border-t border-gray-300">
+                    <td className="py-4 px-4 border-r border-gray-300">
+                      <p className="font-medium mb-2">{name}</p>
+                      {/* {product.details.map((detail, idx) => (
+                        <p key={idx} className="text-sm text-gray-600">
+                          · {detail.label}: {detail.value}
+                        </p>
+                      ))} */}
+                    </td>
+                    <td className="py-4 px-4 border-r border-gray-300">{sku}</td>
+                    <td className="py-4 px-4 text-center border-r border-gray-300">
+                      {quantity}
+                    </td>
+                    <td className="py-4 px-4 border-r border-gray-300">{formatCurrency(price.amount, price.currencyCode)}</td>
+                    <td className="py-4 px-4">{formatCurrency(totalPrice.amount, totalPrice.currencyCode)}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
 
@@ -147,30 +155,30 @@ function OrderDetails() {
           <div className="border-t border-gray-300">
             <div className="flex justify-between py-3 px-4 border-b border-gray-300">
               <span className="font-semibold">Sub-Total</span>
-              <span>${order.subtotal.toFixed(2)}</span>
+              <span>{formatCurrency(orderDetails.subtotal.amount, orderDetails.subtotal.currencyCode)}</span>
             </div>
             <div className="flex justify-between py-3 px-4 border-b border-gray-300">
               <span className="font-semibold">GST (10%)</span>
-              <span>${order.gst.toFixed(2)}</span>
+              <span>{formatCurrency(orderDetails.totalTax.amount, orderDetails.totalTax.currencyCode)}</span>
             </div>
             <div className="flex justify-between py-3 px-4 border-b border-gray-300">
-              <span className="font-semibold">Shipping ({order.shippingMethod})</span>
-              <span>${order.shipping.toFixed(1)}</span>
+              <span className="font-semibold">Shipping</span>
+              <span>{formatCurrency(orderDetails.totalShipping.amount, orderDetails.totalShipping.currencyCode)}</span>
             </div>
             <div className="flex justify-between py-3 px-4 border-b border-gray-300">
               <span className="font-semibold">Discounts</span>
-              <span>${order.discounts.toFixed(1)}</span>
+              <span>{formatCurrency(orderDetails.totalDiscount?.amount || 0.00, orderDetails.totalDiscount?.currencyCode || "GBP")}</span>
             </div>
             <div className="flex justify-between py-3 px-4 bg-gray-50">
               <span className="font-bold">Total</span>
-              <span className="font-bold">$ {order.total.toFixed(1)}</span>
+              <span className="font-bold">{formatCurrency(orderDetails.totalPrice.amount, orderDetails.totalPrice.currencyCode)}</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className='flex justify-end items-center my-12'>
-              <button className='btn-black'>Continue</button>
+              <Link to={`/account/orders`} className='btn-black'>Continue</Link>
         </div>
     </section>
   );

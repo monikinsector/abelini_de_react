@@ -1,28 +1,31 @@
-import { Link } from 'react-router';
-
-type Order = {
-  id: string;
-  customer: string;
-  productCount: number;
-  status: string;
-  total: number;
-  dateAdded: string;
-};
-
-// Dummy data - replace with actual data from loader
-const dummyOrders: Order[] = [
-  {
-    id: '##1033',
-    customer: 'Customer',
-    productCount: 1,
-    status: 'Processing',
-    total: 52.0,
-    dateAdded: '03/10/2025',
-  },
-];
+import {useEffect, useMemo, useState} from 'react';
+import {Link, useFetcher, useLoaderData} from 'react-router';
+import { formatCurrency } from '~/lib/currency';
+import { getOrderStatus } from '~/lib/orders';
+import type { loader } from '~/routes/($locale).account.orders._index';
 
 function OrdersTable() {
-  const orders = dummyOrders; // Replace with actual orders from props/loader
+  const {orders, pageInfo} = useLoaderData<typeof loader>();
+  const fetcher = useFetcher<typeof loader>();
+
+  const [allOrders, setAllOrders] = useState(orders ?? []);
+  const [pagination, setPagination] = useState(pageInfo);
+
+  useEffect(() => {
+    setAllOrders(orders ?? []);
+    setPagination(pageInfo);
+  }, [orders, pageInfo]);
+
+  useEffect(() => {
+    const data = fetcher.data;
+    if (!data || !data.orders) return;
+
+    setAllOrders((prev: typeof allOrders | undefined) => [...(prev ?? []), ...data.orders]);
+    setPagination(data.pageInfo);
+  }, [fetcher.data]);
+
+  const ordersData = useMemo(() => allOrders ?? [], [allOrders]);
+  const hasMore = pagination?.hasNextPage;
 
   return (
     <section className="container mx-auto max-w-5xl px-5 my-12">
@@ -40,40 +43,74 @@ function OrdersTable() {
               </tr>
             </thead>
             <tbody>
-              {orders.length === 0 ?
+              {ordersData.length === 0 ?
                 <tr
                 className={`transition-colors bg-white}`}
                 >
                     <td className="py-3 px-4 text-gray-800 border border-gray-300 text-center" colSpan={7}>No orders found</td>
                 </tr>
               :
-              orders.map((order, index) => (
-                <tr
-                  key={order.id}
-                  className={`transition-colors hover:bg-gray-200 ${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}`}
-                >
-                  <td className="py-3 text-p-14 px-4 text-gray-800 border border-gray-300">{order.id}</td>
-                  <td className="py-3 text-p-14 px-4 text-gray-800 border border-gray-300">{order.customer}</td>
-                  <td className="py-3 text-p-14 px-4 text-center text-gray-800 border border-gray-300">{order.productCount}</td>
-                  <td className="py-3 text-p-14 px-4 text-gray-800 border border-gray-300">{order.status}</td>
-                  <td className="py-3 text-p-14 px-4 text-gray-800 border border-gray-300">$ {order.total.toFixed(1)}</td>
-                  <td className="py-3 text-p-14 px-4 text-gray-800 border border-gray-300">{order.dateAdded}</td>
-                  <td className="py-3 text-p-14 px-4 text-right border border-gray-300">
-                    <Link
-                      to={`/account/orders/${order.id.replace('##', '')}`}
-                      className="inline-block bg-black text-white px-6 py-2 rounded-full font-medium hover:bg-gray-800 transition-colors"
-                    >
-                      View Order
-                    </Link>
-                  </td>
-                </tr>
-              ))}
+              ordersData.map((order: {node: any}, index: number) => {
+                const {displayName} = order.node.customer;
+                const {amount, currencyCode} = order.node.totalPrice;
+
+                const totalQuantity = order.node.lineItems.nodes.reduce(
+                  (acc: number, item: {quantity: number}) => acc + item.quantity,
+                  0,
+                );
+                const {number, id, createdAt} = order.node;
+
+                const splittedId = id.split('/');
+                const orderId = splittedId[splittedId.length - 1];
+                const tdClass = "py-3 text-p-14 px-4 text-gray-800 border border-gray-300";
+                return (
+                  <tr
+                    key={number}
+                    className={`transition-colors hover:bg-gray-200 ${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}`}
+                  >
+                    <td className={tdClass}>##{number}</td>
+                    <td className={`${tdClass}`}>{displayName}</td>
+                    <td className={`${tdClass} text-center`}>{totalQuantity}</td>
+                    <td className={`${tdClass}`}>{getOrderStatus(order.node)}</td>
+                    <td className={`${tdClass}`}>{formatCurrency(amount, currencyCode)}</td>
+                    <td className={`${tdClass}`}>{new Date(createdAt).toLocaleDateString()}</td>
+                    <td className={`${tdClass} text-right`}>
+                      <Link
+                        to={`/account/orders/${orderId}`}
+                        className="inline-block bg-black text-white px-6 py-2 rounded-full font-medium hover:bg-gray-800 transition-colors"
+                      >
+                        View Order
+                      </Link>
+                    </td>
+                  </tr>
+                  // <pre>{JSON.stringify(order, null, 2)}</pre>
+                )
+              })}
             </tbody>
           </table>
         </div>
 
+        
+
+        {hasMore && (
+          <div className="flex justify-center items-center mt-12">
+            <button
+              type="button"
+              className="btn-white"
+              disabled={fetcher.state === 'loading'}
+              onClick={() => {
+                if (pagination?.endCursor) {
+                  fetcher.load(`?cursor=${encodeURIComponent(pagination.endCursor)}`);
+                }
+              }}
+            >
+              {fetcher.state === 'loading' ? 'Loading…' : 'Load more'}
+            </button>
+          </div>
+        )}
+
         <div className='flex justify-end items-center mt-12'>
-              <button className='btn-black'>Continue</button>
+          <button className='btn-black'>Continue</button>
         </div>
     </section>
   );

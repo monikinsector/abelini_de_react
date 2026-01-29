@@ -39,7 +39,7 @@ export const topbarIconContent = {
         name: "Wish List",
         icon: '/assets/images/icons/heart.svg',
         mobileIcon: '/assets/images/icons/heart.svg',
-        href: '/wish-list',
+        href: '/checkout/wishlist',
     },
     "Cart": {
         id: 6,
