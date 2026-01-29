@@ -18,8 +18,17 @@ export async function action({ context, request }: ActionFunctionArgs) {
         };
     }
 
-    const ERP_API_URL = context?.env?.ERP_API_URL;
-    const SHOPIFY_HANDLE = context?.env?.SHOPIFY_HANDLE;
+    // context.env is typed as unknown in ActionFunctionArgs; assert Env for custom vars
+    const env = context.env as Env;
+    const ERP_API_URL = env.ERP_API_URL;
+    const SHOPIFY_HANDLE = env.SHOPIFY_HANDLE;
+
+    if (!ERP_API_URL || !SHOPIFY_HANDLE) {
+        return {
+            success: false,
+            message: 'Newsletter service is not configured.',
+        };
+    }
 
     // 3. Call the Service
     const result = await subscribeToNewsletter(payload, ERP_API_URL, SHOPIFY_HANDLE);

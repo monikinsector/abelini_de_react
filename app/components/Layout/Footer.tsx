@@ -131,7 +131,7 @@ function FooterMenu() {
                 <button 
                   type="submit" 
                   disabled={isSubmitting}
-                  className="w-full bg-black text-white py-2 px-4 rounded-[24px] text-[16px] font-semibold capitalize transition-all hover:bg-gray-800 disabled:bg-gray-400"
+                  className="w-full btn-black"
                 >
                   {isSubmitting ? 'Subscribing...' : 'Subscribe'}
                 </button>
