@@ -34,9 +34,8 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999999] flex items-center justify-center bg-black/60 transition-opacity duration-200 ${
-        isOpen ? 'opacity-100' : 'opacity-0'
-      }`}
+      className={`fixed inset-0 z-[9999999] flex items-start justify-center bg-black/60 transition-opacity duration-200 overflow-y-auto py-10 ${isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
       aria-modal="true"
       role="dialog"
     >
@@ -48,24 +47,23 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
 
       {/* Modal content */}
       <div
-        className={`relative z-10 max-w-[500px] w-full bg-white rounded-3xl shadow-xl overflow-y-auto max-h-[90vh]
+        className={`relative z-10 w-fit bg-white rounded-3xl shadow-xl mt-[28px]
         transform transition-all duration-200 ease-out
-        ${
-          isOpen
+        ${isOpen
             ? 'translate-y-0 opacity-100'
             : '-translate-y-12 opacity-0'
-        }`}
+          }`}
       >
         {/* Header */}
         <div className="flex justify-end p-4 ">
           <div className='rounded-full bg-black text-white flex justify-center items-center py-1 px-2 hover:opacity-80 cursor-pointer'>
-          <button
-            onClick={onClose}
-            aria-label="Close modal"
-            className="text-xl font-bold leading-none"
-          >
-            ×
-          </button>
+            <button
+              onClick={onClose}
+              aria-label="Close modal"
+              className="text-xl font-bold leading-none"
+            >
+              ×
+            </button>
           </div>
         </div>
 

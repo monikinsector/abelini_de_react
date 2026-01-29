@@ -2,7 +2,7 @@ import { Image } from "@shopify/hydrogen";
 
 const PriceMatchGuarantee = () => {
     return (
-        <div className="space-y-4 text-[12.8px]">
+        <div className="space-y-4 text-[12.8px] max-w-lg">
             <h3 className="text-center text-lg font-medium text-[#111] mb-[10px]">
                 Price Match Guarantee*
             </h3>

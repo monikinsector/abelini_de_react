@@ -9,6 +9,7 @@ import { MetalOptions } from './MetalOptions';
 import Button from '../Common/Button';
 import Modal from '../Common/Modal';
 import PriceMatchGuarantee from './PriceMatchGuarantee';
+import DiamondCertificate from './DiamondCertificate';
 
 export type ProductDetailsProps = {
   title: string;
@@ -273,6 +274,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   onClose={() => setIsOpen(false)}
                 >
                   <PriceMatchGuarantee />
+                  {/* <DiamondCertificate /> */}
                 </Modal>
                 <button className="">
                   <svg

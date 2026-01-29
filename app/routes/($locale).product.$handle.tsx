@@ -15,7 +15,7 @@ import { useLoaderData } from 'react-router';
 
 type Props = {};
 
-export const meta: Route.MetaFunction = ({data, location}) => {
+export const meta: Route.MetaFunction = ({ data, location }) => {
   // Use canonical URL from loader data, or construct from location
   const canonicalUrl = data?.product.seo?.canonical || location.pathname;
 
@@ -33,82 +33,82 @@ export const meta: Route.MetaFunction = ({data, location}) => {
     },
     ...(data?.product.seo?.noindex
       ? [
-          {
-            name: 'robots',
-            content: 'noindex, nofollow',
-          },
-        ]
+        {
+          name: 'robots',
+          content: 'noindex, nofollow',
+        },
+      ]
       : []),
   ];
 };
 
-export async function loader({context, params}: Route.LoaderArgs) {
-  const {handle} = params;
-  const {storefront, env} = context;
+// export async function loader({ context, params }: Route.LoaderArgs) {
+//   const { handle } = params;
+//   const { storefront, env } = context;
 
-  if (!handle) {
-    throw new Response('Product handle missing', {status: 400});
-  }
+//   if (!handle) {
+//     throw new Response('Product handle missing', { status: 400 });
+//   }
 
-  const API_TOKEN = env?.SWAGGER_API_AUTH;
-  if (!API_TOKEN) {
-    throw new Error('SWAGGER_API_AUTH environment variable is not set');
-  }
+//   const API_TOKEN = env?.SWAGGER_API_AUTH;
+//   if (!API_TOKEN) {
+//     throw new Error('SWAGGER_API_AUTH environment variable is not set');
+//   }
 
-  const erpResponse = await fetch(
-    `${env?.SWAGGER_API_URL}api/seo_url_shopify_id.php`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_TOKEN}`,
-      },
-      body: JSON.stringify({
-        handle: 'gb',
-        keyword: handle,
-        key: 'product_id',
-      }),
-    },
-  );
+//   const erpResponse = await fetch(
+//     `${env?.SWAGGER_API_URL}api/seo_url_shopify_id.php`,
+//     {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         Authorization: `Bearer ${API_TOKEN}`,
+//       },
+//       body: JSON.stringify({
+//         handle: 'de_staging',
+//         keyword: handle,
+//         key: 'product_id',
+//       }),
+//     },
+//   );
 
 
-  if (!erpResponse.ok) {
-    throw new Error(`ERP API failed: ${erpResponse.statusText}`);
-  }
+//   if (!erpResponse.ok) {
+//     throw new Error(`ERP API failed: ${erpResponse.statusText}`);
+//   }
 
-  const erpData = (await erpResponse.json()) as {
-    shopify_id?: string;
-  };
+//   const erpData = (await erpResponse.json()) as {
+//     shopify_id?: string;
+//   };
 
-  console.log("ERP Data:", erpData);
-  if (!erpData.shopify_id) {
-    throw new Response('Product not found in ERP', {status: 404});
-  }
+//   console.log("ERP Data:", erpData);
+//   if (!erpData.shopify_id) {
+//     throw new Response('Product not found in ERP', { status: 404 });
+//   }
 
- 
-  const productGid = `gid://shopify/Product/${erpData.shopify_id}`;
 
-  const {product} = await storefront.query(PRODUCT_FULL_DETAILS_QUERY, {
-    variables: {
-      id: productGid,
-    },
-  });
+//   const productGid = `gid://shopify/Product/${erpData.shopify_id}`;
 
-  if (!product) {
-    throw new Response('Product not found in Shopify', {status: 404});
-  }
+//   const { product } = await storefront.query(PRODUCT_FULL_DETAILS_QUERY, {
+//     variables: {
+//       id: productGid,
+//     },
+//   });
 
-  return {
-    product,
-  };
-}
+//   if (!product) {
+//     throw new Response('Product not found in Shopify', { status: 404 });
+//   }
+
+//   return {
+//     product,
+//   };
+// }
 
 const ProductDetail = (props: Props) => {
-  const {product} = useLoaderData<typeof loader>();
+  // const { product } = useLoaderData<typeof loader>();
   const breadcrumbs = [
-    {label: 'Home', href: '/'},
-    {label: 'Engagement Rings', href: '/engagement-rings'},
-    {label: 'Classic Solitaire', href: '/solitaire-engagement-rings'},
+    { label: 'Home', href: '/' },
+    { label: 'Engagement Rings', href: '/engagement-rings' },
+    { label: 'Classic Solitaire', href: '/solitaire-engagement-rings' },
     {
       label:
         'Low Set Round 9k White Gold Lab Grown Diamond Classic Solitaire Engagement Rings',
@@ -117,7 +117,7 @@ const ProductDetail = (props: Props) => {
 
   return (
     <>
-    {/* <pre>{JSON.stringify(product, null, 4)}</pre> */}
+      {/* <pre>{JSON.stringify(product, null, 4)}</pre> */}
       <TopStickBar />
       <section id="product-detail">
         <div className="max-w-285 mx-auto">
@@ -144,19 +144,19 @@ const ProductDetail = (props: Props) => {
                 },
               ]}
             />
-            <ProductImagesMobile/>
+            <ProductImagesMobile />
             {/* Image Tabs  */}
             <ImageTab />
 
             {/* Mobile Options Accordion */}
-            <MobileOptionAccordion/>
+            <MobileOptionAccordion />
 
             {/* <ProductOptionsAccordion/> */}
 
             <div className="flex-1">
               <ProductDetails
                 title={
-                  product.title
+                  "Low Set Round 9k White Gold Lab Grown Diamond Classic Solitaire Engagement Rings"
                 }
                 sku="RINE3170-BD-RND"
                 reviewsText="12000+ Customer Reviews"
@@ -185,51 +185,51 @@ const ProductDetail = (props: Props) => {
             </div>
 
             <p className="text-[#626262] text-[12.8px] pt-2 leading-[1.5] pb-4">
-              {product.description}
+              {"lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod."}
             </p>
 
             {/* Product information and product dimensions */}
             <div className="flex flex-wrap justify-between gap-4">
               <div className="w-full flex flex-col md:flex-row md:justify-between gap-2 md:gap-0">
-              <div className="w-full md:w-1/2">
-                <ProductSpecs
-                heading="Products Information"
-                  specs={[
-                    {key: 'style', label: 'Style', value: 'Classic Solitaire'},
-                    {key: 'setting', label: 'Setting Type', value: 'Low Set'},
-                    {key: 'metal', label: 'Metal', value: '9K White Gold'},
-                    {key: 'ring-size', label: 'Ring Size', value: 'M'},
-                    {key: 'setting-style', label: 'Setting Style', value: 'Plain'},
-                    {key: 'band-style', label: 'Band Style', value: 'Plain'},
-                    {key: 'shank-width', label: 'Shank Width', value: 'Standard'},
-                    {key: 'stone-type', label: 'Stone Type', value: 'Lab Grown Diamond'},
-                    {key:'shape', label: 'Shape', value: 'Round'},
-                    {key:'carat', label: 'Carat', value: '0.20'},
-                    {key:'clarity', label: 'Clarity', value: 'SI2'},
-                    {key:'colour', label: 'Colour', value: 'I'},
-                    {key:'cut', label: 'Cut', value: 'Good'},
-                    {key:'certificate', label: 'Certificate', value: 'ABELINI'},
-                  ]}
-                />
-              </div>
+                <div className="w-full md:w-1/2">
+                  <ProductSpecs
+                    heading="Products Information"
+                    specs={[
+                      { key: 'style', label: 'Style', value: 'Classic Solitaire' },
+                      { key: 'setting', label: 'Setting Type', value: 'Low Set' },
+                      { key: 'metal', label: 'Metal', value: '9K White Gold' },
+                      { key: 'ring-size', label: 'Ring Size', value: 'M' },
+                      { key: 'setting-style', label: 'Setting Style', value: 'Plain' },
+                      { key: 'band-style', label: 'Band Style', value: 'Plain' },
+                      { key: 'shank-width', label: 'Shank Width', value: 'Standard' },
+                      { key: 'stone-type', label: 'Stone Type', value: 'Lab Grown Diamond' },
+                      { key: 'shape', label: 'Shape', value: 'Round' },
+                      { key: 'carat', label: 'Carat', value: '0.20' },
+                      { key: 'clarity', label: 'Clarity', value: 'SI2' },
+                      { key: 'colour', label: 'Colour', value: 'I' },
+                      { key: 'cut', label: 'Cut', value: 'Good' },
+                      { key: 'certificate', label: 'Certificate', value: 'ABELINI' },
+                    ]}
+                  />
+                </div>
 
-              <div className="w-full md:w-1/2">
-                <ProductSpecs
-                  heading="Product Dimension"
-                  specs={[
-                    {key: 'band', label: 'Band Thickness', value: '1.5mm', showInfoIcon: true},
-                    {key: 'height', label: 'Setting Height', value: '4.8mm', showInfoIcon: true},
-                    {key: 'shoulder', label: 'Shoulder Width', value: '0.9mm', showInfoIcon: true},
-                    {key: 'shank', label: 'Shank Width', value: '2.1mm', showInfoIcon: true},
-                  ]}
-                />
-              </div>
+                <div className="w-full md:w-1/2">
+                  <ProductSpecs
+                    heading="Product Dimension"
+                    specs={[
+                      { key: 'band', label: 'Band Thickness', value: '1.5mm', showInfoIcon: true },
+                      { key: 'height', label: 'Setting Height', value: '4.8mm', showInfoIcon: true },
+                      { key: 'shoulder', label: 'Shoulder Width', value: '0.9mm', showInfoIcon: true },
+                      { key: 'shank', label: 'Shank Width', value: '2.1mm', showInfoIcon: true },
+                    ]}
+                  />
+                </div>
               </div>
 
 
 
               <div className="w-full">
-              <p className='text-[#BF8F5F] capitalize text-[14px] my-2'>Similar Items</p>
+                <p className='text-[#BF8F5F] capitalize text-[14px] my-2'>Similar Items</p>
 
                 <div className="text-[12.8px]">
                   <a
@@ -294,20 +294,20 @@ const ProductDetail = (props: Props) => {
       <ReviewBox />
 
       <RelatedMatchingProducts
-      relatedProducts={[
-        {id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
+        relatedProducts={[
+          { id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
 
-      ]}
-      matchingProducts={[
-        {id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""}
-        
-      ]}
+        ]}
+        matchingProducts={[
+          { id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" }
+
+        ]}
       />
       <SeenOn />
     </>
