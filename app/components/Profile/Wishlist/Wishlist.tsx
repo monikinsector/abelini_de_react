@@ -15,7 +15,6 @@ function ProfileWishlist() {
                 return acc;
               }, {} as Record<string, string>);
 
-              console.log("product", product);
               return (
                 <div>
                   <WishlistProductCard data={{...product, properties: simplifiedProperties}} />

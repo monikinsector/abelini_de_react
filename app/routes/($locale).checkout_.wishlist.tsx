@@ -1,7 +1,8 @@
-import { useLoaderData } from "react-router";
 import ProfileBreadcrumbs from "~/components/Profile/Common/Breadcrumbs"
 import ProfileWishlist from "~/components/Profile/Wishlist/Wishlist"
 import type { Route } from "../+types/root";
+import {CartProvider} from '@shopify/hydrogen-react';
+
 
 export async function loader({context}: Route.LoaderArgs) {
   const {customerAccount} = context;
@@ -71,10 +72,12 @@ export async function action({request, context}: Route.ActionArgs) {
 
 function Wishlist() {
   return (
+    <CartProvider>
     <div>
       <ProfileBreadcrumbs data={[{label: 'Home', href: '/'}, {label: 'Account', href: '/account'}, {label: 'My Wish List', href: '/checkout/wishlist'}]}/>
       <ProfileWishlist />
     </div>
+    </CartProvider>
   )
 }
 

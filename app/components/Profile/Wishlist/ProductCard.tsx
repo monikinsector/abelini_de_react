@@ -1,14 +1,19 @@
 import { Image } from "@shopify/hydrogen"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import DeleteConfirmModal from "./DeleteConfirmModal"
 import { calculatePrice, type WishlistItemSimplified } from "./wishlist.data";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
+import {useCart} from '@shopify/hydrogen-react';
+
 
 function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
+  const {linesAdd, status} = useCart();
+  const cart = useCart();
+
+  console.log("cart =>", cart)
+
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [price, setPrice] = useState("");
-  const navigate = useNavigate();
-
 
   const handleDeleteClick = () => {
     setIsDeleteModalOpen(true);
@@ -19,16 +24,41 @@ function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
   };
 
   useEffect(() => {
+    // console.log("data.properties['_price_param']", data.properties['_price_param'])
     calculatePrice(data.properties['_price_param']).then((result: any) => {
-      console.log("result", result)
       if(result.success){
-        console.log("result.data", result.data)
         setPrice(`$${result.data.product.price.toFixed(2)}`)
       }else{
-        console.error("Error calculating price:", result.error)
       }
     });
   }, [])
+  
+  const dataKeysToShow = ["Metal", "Stone Type", "Shape", "Carat", "Clarity", "Colour", "Certificate", "Ring Size", "Setting Style", "Band Style", "Shank Width"];
+  const dataKeysToShowWithValues = useMemo(() => {
+    return dataKeysToShow.filter((key) => data.properties[key]).map((key) => {
+      return {
+        key,
+        value: data.properties[key]
+      }
+    })
+  }, [data.properties])
+
+  const handleAddToCart = () => {
+    try{
+      linesAdd([
+        {
+          merchandiseId: data.variant_id,
+          quantity: 1,
+        },
+      ])
+    }catch(error){
+      console.error("Error adding to cart =>", error)
+    }
+  }
+
+
+
+  console.log("Data =>", data)
 
 
   return (
@@ -37,26 +67,18 @@ function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
             <Image loading="lazy" src={data.properties['_Product Image']} alt={data.properties['_style_name']} width={340}/>
             <div>
                 <h3 className="font-semibold text-[14px]">{data.properties['_Product Title']}</h3>
-                <p className="text-primary text-p-13">Setting Style: Low Set</p>
-                <p className="text-primary text-p-13">Band Style: Plain</p>
-                <p className="text-primary text-p-13">Shank Width: Standard</p>
-                <p className="text-primary text-p-13">Metal : {data.properties['Metal']}</p>
-                <p className="text-primary text-p-13">Stone Type: {data.properties['Stone Type']}</p>
-                <p className="text-primary text-p-13">Shape : {data.properties['Shape']}</p>
-                <p className="text-primary text-p-13">Carat : {data.properties['Carat']}</p>
-                <p className="text-primary text-p-13">Clarity : {data.properties['Clarity']}</p>
-                <p className="text-primary text-p-13">Colour : {data.properties['Colour']}</p>
-                <p className="text-primary text-p-13">Certificate : {data.properties['Certificate']}</p>
-                <p className="text-primary text-p-13">Ring Size : {data.properties['Ring Size']}</p>
-                {price && <h5 className="font-semibold text-[14px]">Price: {price}</h5>}
+                {dataKeysToShowWithValues.map((item) => (
+                  <p className="text-primary text-p-13">{item.key}: {item.value}</p>
+                ))}
+                {price && <h5 className="mt-2 font-semibold text-[14px]">Price: {price}</h5>}
             </div>
         </div>
         <div className="flex mt-4 items-center gap-3 justify-center md:justify-start">
             <button className="cursor-pointer" onClick={handleDeleteClick}>
               <Image src="/assets/images/icons/delete.svg" alt="Delete" width={20}/>
             </button>
-            <button className="cursor-pointer bg-primary text-white py-1 px-4 font-semibold rounded-[24px] hover:bg-white hover:text-primary border border-primary">Change</button>
-            <button className="cursor-pointer bg-[#f59f1d] border border-[#f59f1d] hover:bg-[#c68517] hover:border-[#c68517] text-primary py-1 px-4 font-semibold rounded-[24px]">Add To Cart</button>
+            <Link to={data.properties['_Product URL']} className="cursor-pointer bg-primary text-white py-1 px-4 font-semibold rounded-[24px] hover:bg-white hover:text-primary border border-primary">Change</Link>
+            <button className="cursor-pointer bg-[#f59f1d] border border-[#f59f1d] hover:bg-[#c68517] hover:border-[#c68517] text-primary py-1 px-4 font-semibold rounded-[24px]" onClick={handleAddToCart}>Add To Cart</button>
         </div>
 
         <DeleteConfirmModal
