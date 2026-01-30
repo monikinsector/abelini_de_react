@@ -154,7 +154,6 @@ export default function BlogSlugPage() {
 
   if (data.type === 'article') {
     const {article, blogs, blogHandle,relatedArticles} = data;
-    console.log('as',data)
     const breadcrumbItems: BreadcrumbItem[] = [
     {label: 'Home', href: '/'},
     {label: article.title, href: `/blog/${blogHandle}/${article.handle}`},
@@ -180,22 +179,6 @@ export default function BlogSlugPage() {
         </section>
 
       </>
-      // <section>
-      //   <div className="container-fluid px-4 lg:px-10 my-6">
-      //     <div className="blogs">
-      //       <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">
-      //         {article?.title ?? 'Blog'}
-      //       </h1>
-      //       {blogs && (
-      //         <BlogCategories
-      //           blogs={blogs}
-      //           selectedBlogHandle={blogHandle ?? null}
-      //         />
-      //       )}
-      //       {article && <ArticleContent article={article} />}
-      //     </div>
-      //   </div>
-      // </section>
     );
   }
 
