@@ -10,14 +10,15 @@ import ReviewBox from '~/components/Product/ReviewBox';
 import RelatedMatchingProducts from '~/components/Product/RelatedMatchingProducts';
 import SeenOn from '~/components/Product/SeenOnSection';
 import MobileOptionAccordion from '~/components/Product/MobileOptionsAccordion';
+import { TrustpilotProductReviews } from '~/components/Product/ProductReview';
 
 type Props = {};
 
 const ProductDetail = (props: Props) => {
   const breadcrumbs = [
-    {label: 'Home', href: '/'},
-    {label: 'Engagement Rings', href: '/engagement-rings'},
-    {label: 'Classic Solitaire', href: '/solitaire-engagement-rings'},
+    { label: 'Home', href: '/' },
+    { label: 'Engagement Rings', href: '/engagement-rings' },
+    { label: 'Classic Solitaire', href: '/solitaire-engagement-rings' },
     {
       label:
         'Low Set Round 9k White Gold Lab Grown Diamond Classic Solitaire Engagement Rings',
@@ -52,12 +53,12 @@ const ProductDetail = (props: Props) => {
                 },
               ]}
             />
-            <ProductImagesMobile/>
+            <ProductImagesMobile />
             {/* Image Tabs  */}
             <ImageTab />
 
             {/* Mobile Options Accordion */}
-            <MobileOptionAccordion/>
+            <MobileOptionAccordion />
 
             {/* <ProductOptionsAccordion/> */}
 
@@ -109,45 +110,45 @@ const ProductDetail = (props: Props) => {
             {/* Product information and product dimensions */}
             <div className="flex flex-wrap justify-between gap-4">
               <div className="w-full flex flex-col md:flex-row md:justify-between gap-2 md:gap-0">
-              <div className="w-full md:w-1/2">
-                <ProductSpecs
-                heading="Products Information"
-                  specs={[
-                    {key: 'style', label: 'Style', value: 'Classic Solitaire'},
-                    {key: 'setting', label: 'Setting Type', value: 'Low Set'},
-                    {key: 'metal', label: 'Metal', value: '9K White Gold'},
-                    {key: 'ring-size', label: 'Ring Size', value: 'M'},
-                    {key: 'setting-style', label: 'Setting Style', value: 'Plain'},
-                    {key: 'band-style', label: 'Band Style', value: 'Plain'},
-                    {key: 'shank-width', label: 'Shank Width', value: 'Standard'},
-                    {key: 'stone-type', label: 'Stone Type', value: 'Lab Grown Diamond'},
-                    {key:'shape', label: 'Shape', value: 'Round'},
-                    {key:'carat', label: 'Carat', value: '0.20'},
-                    {key:'clarity', label: 'Clarity', value: 'SI2'},
-                    {key:'colour', label: 'Colour', value: 'I'},
-                    {key:'cut', label: 'Cut', value: 'Good'},
-                    {key:'certificate', label: 'Certificate', value: 'ABELINI'},
-                  ]}
-                />
-              </div>
+                <div className="w-full md:w-1/2">
+                  <ProductSpecs
+                    heading="Products Information"
+                    specs={[
+                      { key: 'style', label: 'Style', value: 'Classic Solitaire' },
+                      { key: 'setting', label: 'Setting Type', value: 'Low Set' },
+                      { key: 'metal', label: 'Metal', value: '9K White Gold' },
+                      { key: 'ring-size', label: 'Ring Size', value: 'M' },
+                      { key: 'setting-style', label: 'Setting Style', value: 'Plain' },
+                      { key: 'band-style', label: 'Band Style', value: 'Plain' },
+                      { key: 'shank-width', label: 'Shank Width', value: 'Standard' },
+                      { key: 'stone-type', label: 'Stone Type', value: 'Lab Grown Diamond' },
+                      { key: 'shape', label: 'Shape', value: 'Round' },
+                      { key: 'carat', label: 'Carat', value: '0.20' },
+                      { key: 'clarity', label: 'Clarity', value: 'SI2' },
+                      { key: 'colour', label: 'Colour', value: 'I' },
+                      { key: 'cut', label: 'Cut', value: 'Good' },
+                      { key: 'certificate', label: 'Certificate', value: 'ABELINI' },
+                    ]}
+                  />
+                </div>
 
-              <div className="w-full md:w-1/2">
-                <ProductSpecs
-                  heading="Product Dimension"
-                  specs={[
-                    {key: 'band', label: 'Band Thickness', value: '1.5mm', showInfoIcon: true},
-                    {key: 'height', label: 'Setting Height', value: '4.8mm', showInfoIcon: true},
-                    {key: 'shoulder', label: 'Shoulder Width', value: '0.9mm', showInfoIcon: true},
-                    {key: 'shank', label: 'Shank Width', value: '2.1mm', showInfoIcon: true},
-                  ]}
-                />
-              </div>
+                <div className="w-full md:w-1/2">
+                  <ProductSpecs
+                    heading="Product Dimension"
+                    specs={[
+                      { key: 'band', label: 'Band Thickness', value: '1.5mm', showInfoIcon: true },
+                      { key: 'height', label: 'Setting Height', value: '4.8mm', showInfoIcon: true },
+                      { key: 'shoulder', label: 'Shoulder Width', value: '0.9mm', showInfoIcon: true },
+                      { key: 'shank', label: 'Shank Width', value: '2.1mm', showInfoIcon: true },
+                    ]}
+                  />
+                </div>
               </div>
 
 
 
               <div className="w-full">
-              <p className='text-[#BF8F5F] capitalize text-[14px] my-2'>Similar Items</p>
+                <p className='text-[#BF8F5F] capitalize text-[14px] my-2'>Similar Items</p>
 
                 <div className="text-[12.8px]">
                   <a
@@ -189,7 +190,7 @@ const ProductDetail = (props: Props) => {
             </div>
             <div className="w-full">
               <div className="h-[500px] overflow-auto rounded-md">
-                <iframe
+                {/* <iframe
                   title="Customer reviews powered by Trustpilot"
                   loading="lazy"
                   src="https://widget.trustpilot.com/trustboxes/5717796816f630043868e2e8/index.html?templateId=5717796816f630043868e2e8&amp;businessunitId=5982fc490000ff0005a809d7#locale=en-US&amp;styleHeight=500px&amp;styleWidth=100%25&amp;theme=light&amp;name=Solitaire%20Engagement%20Rings%20Platinum%20%2F%20Rose%20%2F%20White%20Gold%20Brilliant%20Cut%20Diamond&amp;sku=RINE3170&amp;textColor=%23191919&amp;starColor=%2300b67a&amp;fullwidth=false&amp;noReviews=hide"
@@ -201,6 +202,10 @@ const ProductDetail = (props: Props) => {
                     display: 'block',
                     overflow: 'hidden',
                   }}
+                /> */}
+                <TrustpilotProductReviews
+                  productName="Solitaire Engagement Rings Platinum / Rose / White Gold Brilliant Cut Diamond"
+                  sku="RINE3170"
                 />
               </div>
             </div>
@@ -212,20 +217,20 @@ const ProductDetail = (props: Props) => {
       <ReviewBox />
 
       <RelatedMatchingProducts
-      relatedProducts={[
-        {id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
+        relatedProducts={[
+          { id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
 
-      ]}
-      matchingProducts={[
-        {id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""},
-        {id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: ""}
-        
-      ]}
+        ]}
+        matchingProducts={[
+          { id: "1", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "2", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "3", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" },
+          { id: "4", name: "4 Prong Round Diamond White Gold / Platinum Engagement Ring", price: "£377", image: "/assets/images/setpln_bandpln_shnkstd_none_med_ww_di_rnd_m0001.webp", href: "" }
+
+        ]}
       />
       <SeenOn />
     </>

@@ -1,6 +1,6 @@
 import { Image } from '@shopify/hydrogen';
 import Button from '~/components/Common/Button';
-import { TrustpilotWidget } from '~/components/Product/TrustPilotWidget';
+import { TrustpilotWidget } from '~/components/Product/TrustpilotWidget';
 
 
 const ReviewBox = () => {
@@ -108,13 +108,6 @@ const ReviewBox = () => {
                 className="mx-auto lg:mx-0 my-1 rounded-xl overflow-hidden bg-white"
                 style={{ width: 300, height: 120 }}
               >
-                {/* Trustpilot iframe injected externally */}
-                {/* <iframe
-                  title="Customer reviews powered by Trustpilot"
-                  loading="lazy"
-                  src="https://widget.trustpilot.com/trustboxes/53aa8807dec7e10d38f59f32/index.html?templateId=53aa8807dec7e10d38f59f32&businessunitId=5982fc490000ff0005a809d7#locale=en-GB&styleHeight=120px&styleWidth=300px&styleBackground=black&theme=bark"
-                  className="w-full h-full border-0 block"
-                /> */}
                 <TrustpilotWidget />
               </div>
             </div>
