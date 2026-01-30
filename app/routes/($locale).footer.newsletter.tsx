@@ -4,35 +4,55 @@ import { subscribeToNewsletter, type NewsletterFormData } from '~/services/foote
 export async function action({ context, request }: ActionFunctionArgs) {
     const formData = await request.formData();
     
-    // 1. Extract data from the form
-    const payload: NewsletterFormData = {
-        name: formData.get('name') as string,
-        email: formData.get('email') as string,
-    };
+    // Extract data from the form
+    const name = (formData.get('name') as string || '').trim();
+    const email = (formData.get('email') as string || '').trim();
 
-    // 2. Simple Validation Business Logic
-    if (!payload.email || !payload.name) {
+    const payload: NewsletterFormData = { name, email };
+
+    // Check for empty or just whitespace strings
+    const errors: string[] = [];
+
+    if (!name){
+        errors.push("Name");
+    }
+
+    if (!email){
+        errors.push("Email");
+    }
+
+    if (errors.length > 0) {
+        // Joins with " and " if both are missing, otherwise just shows the one
+        const fieldList = errors.join(" and "); 
         return {
             success: false,
-            message: 'Missing required fields.'
+            message: `Please enter your ${fieldList}.`
         };
     }
 
-    // context.env is typed as unknown in ActionFunctionArgs; assert Env for custom vars
-    const env = context.env as Env;
-    const ERP_API_URL = env.ERP_API_URL;
-    const SHOPIFY_HANDLE = env.SHOPIFY_HANDLE;
+    // Email format validation (Regex)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        return {
+            success: false,
+            message: 'Please enter a valid email address.',
+        };
+    }
 
-    if (!ERP_API_URL || !SHOPIFY_HANDLE) {
+    // Environment Configuration Check
+    const env = context.env as Env;
+    const { ERP_API_URL, SHOPIFY_HANDLE, CSRF_TOKEN } = env;
+
+    if (!ERP_API_URL || !SHOPIFY_HANDLE || !CSRF_TOKEN) {
         return {
             success: false,
             message: 'Newsletter service is not configured.',
         };
     }
 
-    // 3. Call the Service
-    const result = await subscribeToNewsletter(payload, ERP_API_URL, SHOPIFY_HANDLE);
+    // Call the Service
+    const result = await subscribeToNewsletter(payload, ERP_API_URL, SHOPIFY_HANDLE, CSRF_TOKEN);
 
-    // 4. Return the result as JSON to the fetcher
+    // Return the result as JSON to the fetcher
     return result;
 }
