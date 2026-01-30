@@ -5,6 +5,8 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import type {BlogsQuery, ArticleItemFragment} from 'storefrontapi.generated';
 import {BlogCategories} from '~/components/Blog/BlogCategories';
 import {ArticleItem} from '~/components/Blog/ArticleItem';
+import Breadcrumb, {type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
+import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedResourceSection';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
@@ -58,40 +60,46 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export default function Blogs() {
   const {blogs, articles} = useLoaderData<typeof loader>();
-
+  const breadcrumbItems: BreadcrumbItem[] = [
+    {label: 'Home', href: '/'},
+    {label: 'Blog', href: '/blog'},
+  ];
   return (
-    <section>
-      <div className="container-fluid px-4 lg:px-10 my-6">
-        <div className="blogs">
-          <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">Blog</h1>
-
-          {/* Blog Categories */}
+    <>
+      {/* Breadcrumb */}
+      <Breadcrumb items={breadcrumbItems} />
+      <section className='border-t-1 border-t-gray-300'>
+        {/* Blog Categories */}
           <BlogCategories
             blogs={blogs}
             selectedBlogHandle={null}
           />
+      </section>
+      <section className='border-t-1 border-t-gray-300'>        
+        <h1 className="lg:text-h2 text-h2-m text-primary mx-auto text-center my-6">ABELINI BLOG</h1>
+      </section>
 
-          {/* Articles Section */}
+      {/* Articles Section */}
+      <section className='lg:py-7 bg-bg-secondary'>
+        <div className="container flex items-center flex-col mx-auto">
           {articles && (
-            <div className="articles-section">
-              <div className="articles-grid grid grid-cols-2 lg:grid-cols-4">
-                <PaginatedResourceSection<ArticleItemFragment>
-                  connection={articles}
-                >
-                  {({node: article, index}) => (
-                    <ArticleItem
-                      article={article}
-                      key={article.id}
-                      loading={index < 4 ? 'eager' : 'lazy'}
-                    />
-                  )}
-                </PaginatedResourceSection>
-              </div>
+            <div className=" lg:pl-6 pl-4 lg:pr-6 pr-4 max-w-7xl mx-auto">
+              <BlogPaginatedResourceSection<ArticleItemFragment>
+                connection={articles}
+              >
+                {({node: article, index}) => (
+                  <ArticleItem
+                    key={article.id}
+                    article={article}
+                    loading={index < 4 ? 'eager' : 'lazy'}
+                  />
+                )}
+              </BlogPaginatedResourceSection>
             </div>
           )}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -105,6 +113,18 @@ const BLOGS_QUERY = `#graphql
       nodes {
         title
         handle
+        metafield(namespace: "custom", key: "icon") {
+          reference {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
         seo {
           title
           description
@@ -161,6 +181,47 @@ const ALL_ARTICLES_QUERY = `#graphql
       width
       height
     }
+    metafield(namespace: "custom", key: "thumbnail_image") {
+      reference {
+        ... on MediaImage {
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+    }
+    date: metafield(namespace: "custom", key: "date") {
+      type
+      value
+    }
+   authorMeta: metafield(namespace: "custom", key: "author_details") {
+      reference {
+        ... on Metaobject {
+          id
+          type
+          fields {
+            key
+            value
+          }
+          profileImage: field(key: "profile_image") {
+            reference {
+              ... on MediaImage {
+                image {
+                  url
+                  altText
+                  width
+                  height
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    summary: excerptHtml
     publishedAt
     title
     blog {
