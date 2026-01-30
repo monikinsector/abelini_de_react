@@ -23,12 +23,16 @@ export interface NewsletterAPIResponse {
 export async function subscribeToNewsletter(
     payload: NewsletterFormData,
     erp_api_url: string,
-    shopify_handle: string
+    shopify_handle: string,
+    csrf_token: string
 ): Promise<NewsletterAPIResponse> {
     const externalPayload = new FormData();
     externalPayload.append('first_name', payload.name);
     externalPayload.append('email', payload.email);
     externalPayload.append('handle', shopify_handle);
+
+    const encodedToken = btoa(csrf_token);
+    externalPayload.append('csrfToken', encodedToken);
 
     try {
         const response = await fetch(`${erp_api_url}news_letter.php`, {

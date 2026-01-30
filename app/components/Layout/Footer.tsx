@@ -54,12 +54,12 @@ function FooterMenu() {
   }, [res]);
 
   return (
-    <nav className="footer-menu bg-[#f4f4f4]" role="navigation">
+    <nav className="footer-menu bg-bg-secondary" role="navigation">
       {/* Footer Top Section - Newsletter */}
-      <div className="px-10 items-center grid lg:grid-cols-3 grid-cols-1 gap-6 border-b border-t border-[#dee2e6] pb-6 pt-6">
+      <div className="px-10 items-center grid lg:grid-cols-3 grid-cols-1 border-b border-t border-quinary pb-6 pt-6">
         {/* Heading */}
-        <div className="flex justify-center lg:justify-start m-0 lg:m-0">
-          <p className="text-[30px] lg:text-[42px] leading-[48px] font-bold text-[#111111] my-[16px] tracking-[1px] capitalize">
+        <div className="flex justify-center lg:justify-start mb-6">
+          <p className="text-h2-m lg:text-h2 leading-h2-m lg:leading-h2 font-bold text-primary my-4 tracking-[1px]">
             Stay In Touch!
           </p>
         </div>
@@ -75,13 +75,13 @@ function FooterMenu() {
             {/* SUCCESS MESSAGE */}
             {(res?.success === true) && (
               <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-[0.75rem] px-[1.25rem] mb-[1rem] border border-[#c3e6cb] bg-[#d4edda] text-[#155724] rounded-[0.25rem] flex items-center gap-2 animate-in fade-in">
+                <div className="relative py-3 px-5 mb-4 border border-[#c3e6cb] bg-[#d4edda] text-[#155724] rounded flex items-center gap-2">
                   <Image 
                     src="/assets/images/icons/fa-check-circle.svg" 
                     alt="Check Circle" 
-                    className="!w-5"
+                    className="w-5!"
                   />
-                  <span className="text-[14px]">Your details submitted successfully!</span>
+                  <span className="text-p-14">Your details submitted successfully!</span>
                 </div>
               </div>
             )}
@@ -89,19 +89,17 @@ function FooterMenu() {
             {/* ERROR MESSAGE (Shows "Email already taken", "Invalid Domain", etc) */}
             {(res?.success === false) && (res?.message) && (
               <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-[0.75rem] px-[1.25rem] mb-[1rem] border border-[#f5c6cb] bg-[#f8d7da] text-[#721c24] rounded-[0.25rem] flex items-center gap-2 animate-in shake-in">
+                <div className="relative py-3 px-5 mb-4 border border-[#f5c6cb] bg-[#f8d7da] text-[#721c24] rounded flex items-center gap-2">
                     <Image 
                       src="/assets/images/icons/fa-exclamation-circle.svg" 
                       alt="Exclamation Circle" 
-                      className="!w-5"
+                      className="w-5!"
                     />
-                  <span className="text-[14px]">{res.message}</span>
+                  <span className="text-p-14">{res.message}</span>
                 </div>
               </div>
             )}
-            <div className="grid grid-cols-1 lg:grid-cols-12 w-full m-0 gap-y-3 lg:gap-x-4">
-
-
+            <div className="grid grid-cols-1 lg:grid-cols-12 w-full gap-y-3 lg:gap-y-2 lg:gap-x-4">
               {/* Name Input */}
               <div className="lg:col-span-4 col-span-12">
                 <input
@@ -110,7 +108,7 @@ function FooterMenu() {
                   placeholder="Your Name *"
                   required
                   disabled={isSubmitting}
-                  className="w-full p-2 mb-3 lg:mb-0 border-2 border-[#111] rounded-[24px] text-[14px] focus:outline-none disabled:opacity-50 bg-white"
+                  className="w-full input-border"
                 />
               </div>
 
@@ -122,7 +120,7 @@ function FooterMenu() {
                   placeholder="Your email *"
                   required
                   disabled={isSubmitting}
-                  className="w-full p-2 mb-3 lg:mb-0 border-2 border-[#111] rounded-[24px] text-[14px] focus:outline-none disabled:opacity-50 bg-white"
+                  className="w-full input-border"
                 />
               </div>
 
@@ -139,7 +137,7 @@ function FooterMenu() {
 
               {/* Privacy Notice (Order-1 on mobile, Order-2 on desktop) */}
               <div className="col-span-12 mt-0 lg:mt-3 order-1 lg:order-2">
-                <div className="flex items-center text-[10px] leading-[12px]">
+                <div className="flex items-center text-p-10">
                   {/* Hidden checkbox logic preserved */}
                   <input
                     type="checkbox"
@@ -151,7 +149,7 @@ function FooterMenu() {
                   />
                   <label 
                     htmlFor="subcribe-input" 
-                    className="m-0 text-[#626262] text-[11px] leading-[14px] tracking-[0.3px]"
+                    className="text-secondary text-p-10 tracking-[0.3px]"
                   >
                     By subscribing, some personal data such as your name and email address are collected and stored securely for the purposes of sending you order updates, special offers, and other promotional materials. For further information on how we manage your data, please see our{' '}
                     <a href="/privacy-policy#email-subscription" target="_blank" className="underline font-medium">
@@ -192,7 +190,7 @@ function FooterMenu() {
           </div>
         </div>
         {/* Contact Support Section */}
-        <div className="border-t border-b border-[#111111] py-6 mb-4">
+        <div className="border-t border-b border-primary py-6 mb-4">
           <div className="flex justify-center items-center lg:gap-24 gap-8">
             {CUSTOMER_SERVICE_LINKS.map((link: CustomerServiceLink, linkIndex: number) => (
               <Link
