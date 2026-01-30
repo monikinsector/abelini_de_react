@@ -6,6 +6,12 @@ import type {ArticleItemFragment} from 'storefrontapi.generated';
  * Article Item Component
  * Displays individual article with image, title, and published date
  */
+
+function stripHtml(html) {
+  if (!html) return ''; // handle null/undefined
+  return html.replace(/<[^>]+>/g, '');
+}
+
 export function ArticleItem({
   article,
   loading,
@@ -13,28 +19,30 @@ export function ArticleItem({
   article: ArticleItemFragment;
   loading?: HTMLImageElement['loading'];
 }>) {
-  const publishedAt = new Intl.DateTimeFormat('en-GB', {
+  const plainText = stripHtml(article.summary || '');
+  const imageUrl = article?.metafield?.reference?.image?.url || article.image?.url;
+  const publishedDate = new Intl.DateTimeFormat('en-GB', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(article.publishedAt));
+  }).format(new Date(article.date.value));  
 
   return (
-    <div className="col-span-1 blog-article mb-6" key={article.id}>
+    <div className="col-span-1 flex justify-center" key={article.id}>
       <Link to={`/blog/${article.handle}`}>
         {article.image && (
-          <div className="blog-article-image mb-4">
+          <div className="mb-4">
             <Image
-              alt={article.image.altText || article.title}
-              aspectRatio="3/2"
-              data={article.image}
-              loading={loading}
-              sizes="(min-width: 768px) 50vw, 100vw"
+              src={imageUrl}
+              alt={article.title}
+              width={400}
+              height={400}
             />
           </div>
         )}
-        <h3>{article.title}</h3>
-        <small>{publishedAt}</small>
+        <p className='text-secondary text-p-10 text-center tracking-wider'>{publishedDate}</p>
+        <h3 className='text-center uppercase font-bold tracking-wider'>{article.title}</h3>
+        <p className='text-secondary text-p-12 text-center lg:mb-0 mb-2 line-clamp-2'>{plainText}</p>
       </Link>
     </div>
   );
