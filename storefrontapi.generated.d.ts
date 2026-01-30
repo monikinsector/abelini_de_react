@@ -366,6 +366,13 @@ export type BlogsQuery = {
   blogs: {
     nodes: Array<
       Pick<StorefrontAPI.Blog, 'title' | 'handle'> & {
+        metafield?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Image, 'url' | 'altText' | 'width' | 'height'>
+            >;
+          }>;
+        }>;
         seo?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.Seo, 'title' | 'description'>
         >;
@@ -373,6 +380,7 @@ export type BlogsQuery = {
     >;
   };
 };
+
 
 export type ArticleQueryVariables = StorefrontAPI.Exact<{
   articleHandle: StorefrontAPI.Scalars['String']['input'];
@@ -484,7 +492,7 @@ export type AllArticlesQuery = {
       Pick<
         StorefrontAPI.Article,
         'contentHtml' | 'handle' | 'id' | 'publishedAt' | 'title'
-      > & {
+      > & {summary: StorefrontAPI.Article['excerptHtml']} & {
         author?: StorefrontAPI.Maybe<Pick<StorefrontAPI.ArticleAuthor, 'name'>>;
         image?: StorefrontAPI.Maybe<
           Pick<
@@ -492,6 +500,35 @@ export type AllArticlesQuery = {
             'id' | 'altText' | 'url' | 'width' | 'height'
           >
         >;
+        metafield?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Image, 'url' | 'altText' | 'width' | 'height'>
+            >;
+          }>;
+        }>;
+        date?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'type' | 'value'>
+        >;
+        authorMeta?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metaobject, 'id' | 'type'> & {
+              fields: Array<
+                Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'>
+              >;
+              profileImage?: StorefrontAPI.Maybe<{
+                reference?: StorefrontAPI.Maybe<{
+                  image?: StorefrontAPI.Maybe<
+                    Pick<
+                      StorefrontAPI.Image,
+                      'url' | 'altText' | 'width' | 'height'
+                    >
+                  >;
+                }>;
+              }>;
+            }
+          >;
+        }>;
         blog: Pick<StorefrontAPI.Blog, 'handle'>;
       }
     >;
@@ -500,6 +537,39 @@ export type AllArticlesQuery = {
       'hasNextPage' | 'hasPreviousPage' | 'endCursor' | 'startCursor'
     >;
   };
+};
+
+export type ArticleItemFragment = Pick<
+  StorefrontAPI.Article,
+  'contentHtml' | 'handle' | 'id' | 'publishedAt' | 'title'
+> & {summary: StorefrontAPI.Article['excerptHtml']} & {
+  author?: StorefrontAPI.Maybe<Pick<StorefrontAPI.ArticleAuthor, 'name'>>;
+  image?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Image, 'id' | 'altText' | 'url' | 'width' | 'height'>
+  >;
+  metafield?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }>;
+  }>;
+  date?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'type' | 'value'>>;
+  authorMeta?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.Metaobject, 'id' | 'type'> & {
+        fields: Array<Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'>>;
+        profileImage?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Image, 'url' | 'altText' | 'width' | 'height'>
+            >;
+          }>;
+        }>;
+      }
+    >;
+  }>;
+  blog: Pick<StorefrontAPI.Blog, 'handle'>;
 };
 
 export type MoneyProductItemFragment = Pick<
@@ -1238,6 +1308,7 @@ interface GeneratedQueryTypes {
     return: MetaobjectQuery;
     variables: MetaobjectQueryVariables;
   };
+
   '#graphql\n  query Blogs(\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    blogs(first: 250) {\n      nodes {\n        title\n        handle\n        seo {\n          title\n          description\n        }\n      }\n    }\n  }\n': {
     return: BlogsQuery;
     variables: BlogsQueryVariables;
