@@ -1,12 +1,24 @@
-import { useFetcher } from "react-router"
+import { Link, useFetcher, useLoaderData, useNavigate } from "react-router"
 import { useRef, useEffect } from "react"
 import { cn } from "~/lib/utils"
 import { adddressFormInputData } from "./Data/address.data"
+import type { loader } from "~/routes/($locale).account.address-form";
 
 function NewAccountForm() {
+  const {addressDetail} = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
+  const navigate = useNavigate();
   const zoneCodeRef = useRef<HTMLInputElement>(null);
   const stateSelectRef = useRef<HTMLSelectElement>(null);
+
+  const actionData = fetcher.data as { success?: boolean; error?: string; userErrors?: { field?: string[]; message: string }[] } | undefined;
+  const hasError = actionData?.success === false && (actionData?.error || (actionData?.userErrors?.length ?? 0) > 0);
+
+  useEffect(() => {
+    if (fetcher.data && (fetcher.data as { success?: boolean }).success === true) {
+      navigate("/account/address-list");
+    }
+  }, [fetcher.data, navigate]);
 
   // Map form field names to match action expectations
   const getFieldName = (name: string) => {
@@ -35,13 +47,31 @@ function NewAccountForm() {
   }, []);
 
   return (
-    <fetcher.Form 
-      method="post" 
+    <fetcher.Form
+      method="post"
       action="/account/address-form"
       className="container mx-auto max-w-5xl my-6 px-5"
     >
+        {addressDetail?.id && (
+          <input type="hidden" name="addressId" value={addressDetail.id} />
+        )}
         <h3 className="uppercase text-[1.5rem]">Add Address</h3>
         <div className="mx-auto w-[40px] h-[2px] bg-tertiary my-3"/>
+
+        {hasError && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800" role="alert">
+            {actionData?.userErrors && actionData.userErrors.length > 1 ? (
+              <ul className="list-inside list-disc text-sm">
+                {actionData.userErrors.map((err, i) => (
+                  <li key={i}>{err.message}</li>
+                ))}
+              </ul>
+            ) : (
+              actionData?.error && <p className="font-medium">{actionData.error}</p>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
             {adddressFormInputData.map((input, index) => {
                 const fieldName = getFieldName(input.name);
@@ -60,6 +90,7 @@ function NewAccountForm() {
                                 id={input.name} 
                                 name={fieldName} 
                                 required={input.required}
+                                defaultValue={addressDetail?.[fieldName]}
                                 ref={input.name === 'state' ? stateSelectRef : undefined}
                             >
                                 {input.options?.map((option) => (
@@ -72,6 +103,7 @@ function NewAccountForm() {
                             type={input.type} 
                             id={input.name} 
                             name={fieldName}
+                            defaultValue={addressDetail?.[fieldName]}
                             required={input.required}
                         />
                         )}
@@ -89,6 +121,7 @@ function NewAccountForm() {
                     id="defaultAddress"
                     name="defaultAddress"
                     value="on"
+                    defaultChecked={addressDetail?.isDefault}
                     className="w-4 h-4 cursor-pointer"
                   />
                   <span>Set as Default Address</span>
@@ -97,7 +130,7 @@ function NewAccountForm() {
 
         </div>
         <div className="mt-10 flex gap-2 justify-between flex-wrap">
-            <button type="button" className="btn-black">Back</button>
+            <Link to={"/account/address-list"} type="button" className="btn-black">Back</Link>
             <button 
                 type="submit" 
                 className="btn-white"

@@ -127,17 +127,12 @@ function OrderDetails() {
               </tr>
             </thead>
             <tbody>
-              {orderDetails.lineItems.edges.map((product, index) => {
+              {orderDetails.lineItems.edges.map((product: {node: {name: string, sku: string, quantity: number, price: {amount: number, currencyCode: string}, totalPrice: {amount: number, currencyCode: string}}}, index: number) => {
                 const {name, sku, quantity, price, totalPrice} = product.node;
                 return (
                   <tr key={index} className="border-t border-gray-300">
                     <td className="py-4 px-4 border-r border-gray-300">
                       <p className="font-medium mb-2">{name}</p>
-                      {/* {product.details.map((detail, idx) => (
-                        <p key={idx} className="text-sm text-gray-600">
-                          · {detail.label}: {detail.value}
-                        </p>
-                      ))} */}
                     </td>
                     <td className="py-4 px-4 border-r border-gray-300">{sku}</td>
                     <td className="py-4 px-4 text-center border-r border-gray-300">

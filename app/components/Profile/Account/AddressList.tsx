@@ -1,4 +1,6 @@
-import { Link, useLoaderData, useFetcher } from "react-router"
+import { useState } from "react"
+import { Link, useLoaderData } from "react-router"
+import DeleteConfirmModal from "~/components/Profile/Common/DeleteConfirmModal"
 
 export type AddressListLoaderData = {
   id: string;
@@ -14,16 +16,10 @@ export type AddressListLoaderData = {
 
 function AddressListComponent() {
   const {addresses, defaultAddress} = useLoaderData<{addresses: {node: AddressListLoaderData}[], defaultAddress: {node: AddressListLoaderData | null}}>();
-  const fetcher = useFetcher();
+  const [deleteModal, setDeleteModal] = useState<{ open: boolean; addressId: string | null }>({ open: false, addressId: null });
 
-  const handleDelete = (addressId: string) => {
-    if (confirm('Are you sure you want to delete this address?')) {
-      fetcher.submit(
-        { addressId },
-        { method: 'DELETE', action: '/account/address-list' }
-      );
-    }
-  };
+  const openDeleteModal = (addressId: string) => setDeleteModal({ open: true, addressId });
+  const closeDeleteModal = () => setDeleteModal({ open: false, addressId: null });
 
   const formatAddress = (address: AddressListLoaderData) => {
     const parts: (string | null)[] = [
@@ -99,9 +95,9 @@ function AddressListComponent() {
                     Edit
                   </Link>
                   <button
-                    onClick={() => handleDelete(address.id)}
+                    type="button"
+                    onClick={() => openDeleteModal(address.id)}
                     className="btn-white rounded-full px-6 py-2 text-sm border border-black"
-                    disabled={fetcher.state === 'submitting'}
                   >
                     Delete
                   </button>
@@ -116,9 +112,23 @@ function AddressListComponent() {
         )}
 
         <div className="my-12 flex justify-between items-center">
-            <button className="btn-black">Back</button>
+            <Link to="/account" className="btn-black">Back</Link>
             <Link to="/account/address-form" className="btn-white">New Address</Link>
         </div>
+
+        {deleteModal.addressId && (
+          <DeleteConfirmModal
+            isOpen={deleteModal.open}
+            onClose={closeDeleteModal}
+            title="Do you want to remove this address?"
+            action="/account/address-list"
+            method="DELETE"
+            fields={{ addressId: deleteModal.addressId }}
+            confirmLabel="YES"
+            cancelLabel="NO"
+            loadingLabel="Removing..."
+          />
+        )}
     </section>
   )
 }

@@ -2,12 +2,10 @@ import { Image } from "@shopify/hydrogen"
 import { useEffect, useState } from "react"
 import DeleteConfirmModal from "./DeleteConfirmModal"
 import { calculatePrice, type WishlistItemSimplified } from "./wishlist.data";
-import { useNavigate } from "react-router";
 
 function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [price, setPrice] = useState("");
-  const navigate = useNavigate();
 
 
   const handleDeleteClick = () => {
@@ -20,12 +18,9 @@ function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
 
   useEffect(() => {
     calculatePrice(data.properties['_price_param']).then((result: any) => {
-      console.log("result", result)
       if(result.success){
-        console.log("result.data", result.data)
         setPrice(`$${result.data.product.price.toFixed(2)}`)
       }else{
-        console.error("Error calculating price:", result.error)
       }
     });
   }, [])
@@ -59,11 +54,13 @@ function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
             <button className="cursor-pointer bg-[#f59f1d] border border-[#f59f1d] hover:bg-[#c68517] hover:border-[#c68517] text-primary py-1 px-4 font-semibold rounded-[24px]">Add To Cart</button>
         </div>
 
+        {isDeleteModalOpen && (
         <DeleteConfirmModal
           isOpen={isDeleteModalOpen}
           onClose={handleCloseModal}
           id={data.variant_id}
         />
+        )}
     </div>
   )
 }
