@@ -24,20 +24,6 @@ export async function loader({context, params}: Route.LoaderArgs) {
     }
   }
 
-  if(order.data.customer.orders.edges[0].node.lineItems.edges.length > 0){
-    const lineItems = order.data.customer.orders.edges[0].node.lineItems.edges
-    for(const lineItem of lineItems){
-      const productId = lineItem.node.id.split("/").pop()
-      console.log("productId", productId)
-      const variantMetal = await context.storefront.query(VARIANT_METAL_QUERY, {
-        variables: {
-          id: lineItem.node.variantId
-        }
-      })
-      console.log("variantMetal", variantMetal.node)
-    }
-  }
-
   return {
     success: true,
     orderDetails: {...order.data.customer.orders.edges[0].node, totalDiscount},
@@ -163,24 +149,3 @@ const ORDER_DETAIL_QUERY = `#graphql
     }
   }
 `
-
-const VARIANT_METAL_QUERY = `#graphql
-  query VariantMetal($id: ID!) {
-    node(id: $id) {
-      ... on ProductVariant {
-        id
-        metafield(namespace: "custom", key: "metal") {
-          type
-          reference {
-            ... on Metaobject {
-              fields {
-                key
-                value
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-`;

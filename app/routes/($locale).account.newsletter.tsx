@@ -85,21 +85,6 @@ const CUSTOMER_ID_QUERY = `#graphql
         emailAddress
         marketingState
       }
-      addresses(first: 10) {
-        edges {
-          node {
-            id
-            firstName
-            lastName
-            address1
-            address2
-            city
-            province
-            country
-            zip
-          }
-        }
-      }
     }
   }
 `;

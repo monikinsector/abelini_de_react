@@ -38,7 +38,7 @@ export async function action({request, context}: Route.ActionArgs) {
     CUSTOMER_ID_QUERY, {}
   )
   const parsedWishlist = JSON.parse(wishlist.data?.customer?.metafield?.value);
-  const updatedWishlist = parsedWishlist.filter((item: any) => item.variant_id !== id);
+  const updatedWishlist = (parsedWishlist as {[key: string]: string}[]).filter((item) => item.variant_id !== id);
 
   const metafields = [
     {

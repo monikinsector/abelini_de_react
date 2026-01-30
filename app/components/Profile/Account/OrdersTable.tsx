@@ -110,7 +110,7 @@ function OrdersTable() {
         )}
 
         <div className='flex justify-end items-center mt-12'>
-          <button className='btn-black'>Continue</button>
+          <Link to="/account" className='btn-black'>Continue</Link>
         </div>
     </section>
   );

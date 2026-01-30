@@ -1,5 +1,3 @@
-// import {redirect} from 'react-router';
-
 import AccountSection from "~/components/Profile/Account/AccountSections";
 import ProfileBreadcrumbs from "~/components/Profile/Common/Breadcrumbs";
 import type { Route } from "../+types/root";

@@ -1,8 +1,6 @@
 import { Link } from "react-router";
 import { accountSections } from "./Data/account.data";
 
-
-
 function AccountSection() {
   return (
     <section className="container mx-auto max-w-5xl">

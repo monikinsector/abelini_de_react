@@ -2,7 +2,6 @@ import AddressListComponent from '~/components/Profile/Account/AddressList'
 import ProfileBreadcrumbs from '~/components/Profile/Common/Breadcrumbs'
 import type { Route } from '../+types/root';
 import { DELETE_ADDRESS_MUTATION } from '~/graphql/customer-account/CustomerAddressMutations';
-import { redirect } from 'react-router';
 
 export async function loader({context}: Route.LoaderArgs){
   const {customerAccount} = context;
@@ -16,8 +15,6 @@ export async function loader({context}: Route.LoaderArgs){
     }
   }
 
-  console.log("addresses", addresses.data?.customer?.addresses?.edges)
-  console.log("defaultAddress", addresses.data?.customer?.defaultAddress)
   return {
     addresses: addresses.data?.customer?.addresses?.edges,
     defaultAddress: {node: addresses.data?.customer?.defaultAddress}
@@ -49,14 +46,6 @@ export async function action({request, context}: Route.ActionArgs) {
       },
     );
 
-    if(data?.customerAddressDelete?.userErrors){
-      data?.customerAddressDelete?.userErrors.forEach((error) => {
-        console.log("error Here: ", error.message)
-      })
-    }
-    console.log("data?.customerAddressDelete?.userErrors", data?.customerAddressDelete?.userErrors)
-    console.log("Errors Here: ", errors)
-
     if (errors?.length) {
       return { error: errors[0].message };
     }
@@ -69,8 +58,7 @@ export async function action({request, context}: Route.ActionArgs) {
       return { error: 'Address deletion failed' };
     }
 
-    // Redirect to refresh the list
-    return redirect('/account/address-list');
+    return { success: true };
   } catch (error: unknown) {
     if (error instanceof Error) {
       return { error: error.message };
@@ -82,7 +70,7 @@ export async function action({request, context}: Route.ActionArgs) {
 function AddressList() {
   return (
     <div>
-      <ProfileBreadcrumbs title="My Account" />
+      <ProfileBreadcrumbs title="My Account" data={[{label: "HOME", href: "/"}, {label: "ACCOUNT", href: "/account"}]}/>
       <AddressListComponent />
     </div>
   )
@@ -94,7 +82,7 @@ export default AddressList;
 const CUSTOMER_ID_QUERY = `#graphql
   query CustomerId {
     customer {
-      addresses(first: 10, skipDefault: true) {
+      addresses(first: 20, skipDefault: true) {
         edges {
           node {
             id

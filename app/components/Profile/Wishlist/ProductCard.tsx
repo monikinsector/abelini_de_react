@@ -81,11 +81,13 @@ function WishlistProductCard({data}: {data: WishlistItemSimplified}) {
             <button className="cursor-pointer bg-[#f59f1d] border border-[#f59f1d] hover:bg-[#c68517] hover:border-[#c68517] text-primary py-1 px-4 font-semibold rounded-[24px]" onClick={handleAddToCart}>Add To Cart</button>
         </div>
 
+        {isDeleteModalOpen && (
         <DeleteConfirmModal
           isOpen={isDeleteModalOpen}
           onClose={handleCloseModal}
           id={data.variant_id}
         />
+        )}
     </div>
   )
 }

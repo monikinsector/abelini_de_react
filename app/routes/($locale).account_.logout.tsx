@@ -1,4 +1,3 @@
-import {redirect} from 'react-router';
 import type {Route} from './+types/($locale).account_.logout';
 
 // if we don't implement this, /account/logout will get caught by account.$.tsx to do login

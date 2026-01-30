@@ -1,13 +1,14 @@
 import NewAccountForm from "~/components/Profile/Account/NewAccountForm"
 import ProfileBreadcrumbs from "~/components/Profile/Common/Breadcrumbs"
 import type { Route } from "../+types/root";
-import { useLoaderData } from "react-router";
-import type { AddressListLoaderData } from "~/components/Profile/Account/AddressList";
 
 
 export async function action({request, context}: Route.ActionArgs) {
   const {customerAccount} = context;
   const formData = await request.formData();
+  const url = new URL(request.url);
+  const addressIdRaw = formData.get('addressId') ?? url.searchParams.get('id');
+  const addressId = typeof addressIdRaw === 'string' && addressIdRaw.trim() ? addressIdRaw.trim() : null;
 
   const address = {
     firstName: formData.get('firstName'),
@@ -23,33 +24,74 @@ export async function action({request, context}: Route.ActionArgs) {
   }
   const defaultAddress = formData.get('defaultAddress') === 'on';
 
-  const newAddress = await customerAccount.mutate(
-    CUSTOMER_ADDRESS_CREATE,
-    {
+  let addressData;
+  if (addressId) {
+    addressData = await customerAccount.mutate(CUSTOMER_ADDRESS_UPDATE, {
+      variables: {
+        addressId,
+        address,
+        defaultAddress,
+      },
+    });
+  } else {
+    addressData = await customerAccount.mutate(CUSTOMER_ADDRESS_CREATE, {
       variables: {
         address,
         defaultAddress,
       },
-    },
-  )
-
-  if(newAddress.data?.customerAddressCreate.userErrors){
-    newAddress.data?.customerAddressCreate.userErrors.forEach((error) => {
-      console.log("error Here: ", error.message)
-    })
+    });
   }
-  if(newAddress.errors && newAddress.errors.length > 0){
+
+  const userErrors =
+    addressData.data?.customerAddressUpdate?.userErrors ??
+    addressData.data?.customerAddressCreate?.userErrors ??
+    [];
+  if (userErrors.length > 0) {
     return {
       success: false,
-      error: newAddress.errors[0].message
-    }
+      error: userErrors[0].message,
+      userErrors: userErrors.map((e: {field?: string[]; message: string}) => ({ field: e.field, message: e.message })),
+    };
   }
-  return {
-    success: true
+  if (addressData.errors && addressData.errors.length > 0) {
+    return {
+      success: false,
+      error: addressData.errors[0].message,
+    };
   }
+  return { success: true };
 }
 
 export async function loader({request, context}: Route.LoaderArgs) {
+  const {customerAccount} = context;
+  // Is there is a query in the URL with the address id, then we need to fetch the address details
+  const url = new URL(request.url);
+  const addressId = url.searchParams.get('id');
+  if(addressId){
+    const address = await customerAccount.query(
+      CUSTOMER_ADDRESS_DETAILS,
+      {
+        variables: {
+          addressId: addressId,
+        }
+      }
+    )
+
+    const currentAddress = address.data.customer.addresses.edges.find((edge: {node: {id: string}}) => edge.node.id === addressId);
+    let addressDetail = null;
+    if(currentAddress){
+      let isAddressDefault = address.data.customer.defaultAddress.id === addressId;
+      if(address.data.customer.defaultAddress){
+        isAddressDefault = address.data.customer.defaultAddress.id === addressId;
+      }
+      addressDetail = {...currentAddress.node, isDefault: isAddressDefault};
+    }
+
+    return {
+      addressDetail: addressDetail,
+      success: true
+    }
+  }
   return {
     addresses: [],
     defaultAddress: null
@@ -59,12 +101,9 @@ export async function loader({request, context}: Route.LoaderArgs) {
 
 
 function AddressForm() {
-  const {addresses, defaultAddress} = useLoaderData<{addresses: {node: AddressListLoaderData}[], defaultAddress: {node: AddressListLoaderData | null}}>();
-  console.log("Addresses", addresses);
-  console.log("Default Address", defaultAddress);
   return (
     <div>
-        <ProfileBreadcrumbs title="My Account" />
+        <ProfileBreadcrumbs title="My Account" data={[{label: "HOME", href: "/"}, {label: "ACCOUNT", href: "/account"}]}/>
         <NewAccountForm />
     </div>
   )
@@ -72,6 +111,7 @@ function AddressForm() {
 
 export default AddressForm;
 
+// Customer Address Create Mutation
 const CUSTOMER_ADDRESS_CREATE = `#graphql
 mutation customerAddressCreate(
   $address: CustomerAddressInput!
@@ -102,6 +142,7 @@ mutation customerAddressCreate(
 }
 `;
 
+// Customer Address Update Mutation
 const CUSTOMER_ADDRESS_UPDATE = `#graphql
 mutation customerAddressUpdate($addressId: ID!, $address: CustomerAddressInput, $defaultAddress: Boolean) {
   customerAddressUpdate(addressId: $addressId, address: $address, defaultAddress: $defaultAddress) {
@@ -126,14 +167,30 @@ mutation customerAddressUpdate($addressId: ID!, $address: CustomerAddressInput, 
 }
 `;
 
-const CUSTOMER_ADDRESS_DELETE = `#graphql
-mutation customerAddressDelete($addressId: ID!) {
-  customerAddressDelete(addressId: $addressId) {
-    deletedAddressId
-    userErrors {
-      field
-      message
+// Customer Address Details Query
+const CUSTOMER_ADDRESS_DETAILS = `#graphql
+query customerAddresses {
+  customer {
+    addresses(first: 20) {
+      edges {
+        node {
+          id
+          firstName
+          lastName
+          company
+          address1
+          address2
+          city
+          territoryCode
+          zoneCode
+          zip
+          phoneNumber
+        }
+      }
+    }
+    defaultAddress {
+      id
     }
   }
 }
-` 
+`
