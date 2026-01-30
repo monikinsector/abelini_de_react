@@ -97,12 +97,12 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
           <ul className="space-y-2">
            {quicklinks.map((item, index) => (
               <li key={index}>
-                <a
+                <Link
                   href={`#${item.url.replace('scroll:', '')}`}
                   className="text-primary hover:underline"
                 >
                   – {item.text}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
