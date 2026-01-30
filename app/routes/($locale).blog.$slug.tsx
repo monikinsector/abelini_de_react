@@ -154,7 +154,6 @@ export default function BlogSlugPage() {
 
   if (data.type === 'article') {
     const {article, blogs, blogHandle,relatedArticles} = data;
-    console.log('as',data)
     const breadcrumbItems: BreadcrumbItem[] = [
     {label: 'Home', href: '/'},
     {label: article.title, href: `/blog/${blogHandle}/${article.handle}`},
@@ -180,22 +179,6 @@ export default function BlogSlugPage() {
         </section>
 
       </>
-      // <section>
-      //   <div className="container-fluid px-4 lg:px-10 my-6">
-      //     <div className="blogs">
-      //       <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">
-      //         {article?.title ?? 'Blog'}
-      //       </h1>
-      //       {blogs && (
-      //         <BlogCategories
-      //           blogs={blogs}
-      //           selectedBlogHandle={blogHandle ?? null}
-      //         />
-      //       )}
-      //       {article && <ArticleContent article={article} />}
-      //     </div>
-      //   </div>
-      // </section>
     );
   }
 
@@ -240,38 +223,6 @@ export default function BlogSlugPage() {
         </div>
       </section>
     </>
-    // <section>
-    //   <div className="container-fluid px-4 lg:px-10 my-6">
-    //     <div className="blogs">
-    //       <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">
-    //         {selectedBlog?.title ?? 'Abelini Blog'}
-    //       </h1>
-    //       {blogs && (
-    //         <BlogCategories
-    //           blogs={blogs}
-    //           selectedBlogHandle={selectedBlog?.handle ?? null}
-    //         />
-    //       )}
-    //       {articles && (
-    //         <div className="articles-section">
-    //           <div className="articles-grid grid grid-cols-2 lg:grid-cols-4">
-    //             <PaginatedResourceSection<ArticleItemFragment>
-    //               connection={articles}
-    //             >
-    //               {({node: article, index}) => (
-    //                 <ArticleItem
-    //                   article={article}
-    //                   key={article.id}
-    //                   loading={index < 4 ? 'eager' : 'lazy'}
-    //                 />
-    //               )}
-    //             </PaginatedResourceSection>
-    //           </div>
-    //         </div>
-    //       )}
-    //     </div>
-    //   </div>
-    // </section>
   );
 }
 

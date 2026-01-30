@@ -31,14 +31,7 @@ interface ArticleContentProps {
  * Displays the full article content with title, image, and body
  */
 export function ArticleContent({article,relatedArticles}: Readonly<ArticleContentProps>) {
-  // const {title, image, contentHtml, author, publishedAt} = article;
-
-  // const publishedDate = new Intl.DateTimeFormat('en-US', {
-  //   year: 'numeric',
-  //   month: 'long',
-  //   day: 'numeric',
-  // }).format(new Date(publishedAt));
-  console.log('sas',relatedArticles);
+  
   const {title, image, contentHtml} = article;
   const authorFields = article?.authorMeta?.reference?.fields || [];
   const authorImage = article?.authorMeta?.reference?.profileImage?.reference.image.url || [];
@@ -213,20 +206,5 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
       </div>
     
     </>
-    // <div className="article my-6">
-    //   <h1>
-    //     {title}
-    //     <div>
-    //       <time dateTime={publishedAt}>{publishedDate}</time> &middot;{' '}
-    //       <address>{author?.name}</address>
-    //     </div>
-    //   </h1>
-
-    //   {image && <Image data={image} sizes="90vw" loading="eager" />}
-    //   <div
-    //     dangerouslySetInnerHTML={{__html: contentHtml}}
-    //     className="article"
-    //   />
-    // </div>
   );
 }
