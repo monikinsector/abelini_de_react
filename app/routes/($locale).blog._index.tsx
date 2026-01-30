@@ -221,7 +221,7 @@ const ALL_ARTICLES_QUERY = `#graphql
         }
       }
     }
-    summary: excerptHtml
+    summary: excerpt
     publishedAt
     title
     blog {

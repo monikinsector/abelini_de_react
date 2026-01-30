@@ -240,38 +240,6 @@ export default function BlogSlugPage() {
         </div>
       </section>
     </>
-    // <section>
-    //   <div className="container-fluid px-4 lg:px-10 my-6">
-    //     <div className="blogs">
-    //       <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">
-    //         {selectedBlog?.title ?? 'Abelini Blog'}
-    //       </h1>
-    //       {blogs && (
-    //         <BlogCategories
-    //           blogs={blogs}
-    //           selectedBlogHandle={selectedBlog?.handle ?? null}
-    //         />
-    //       )}
-    //       {articles && (
-    //         <div className="articles-section">
-    //           <div className="articles-grid grid grid-cols-2 lg:grid-cols-4">
-    //             <PaginatedResourceSection<ArticleItemFragment>
-    //               connection={articles}
-    //             >
-    //               {({node: article, index}) => (
-    //                 <ArticleItem
-    //                   article={article}
-    //                   key={article.id}
-    //                   loading={index < 4 ? 'eager' : 'lazy'}
-    //                 />
-    //               )}
-    //             </PaginatedResourceSection>
-    //           </div>
-    //         </div>
-    //       )}
-    //     </div>
-    //   </div>
-    // </section>
   );
 }
 
@@ -388,7 +356,7 @@ const ARTICLE_QUERY = `#graphql
             }
           }
         }
-        summary: excerptHtml
+        summary :excerpt
         relatedArticles: metafield(namespace:"custom", key:"related_articles") {
           value 
         }
@@ -475,7 +443,7 @@ const BLOG_ARTICLES_QUERY = `#graphql
         }
       }
     }
-    summary: excerptHtml
+    summary: excerpt
     publishedAt
     title
     blog {
