@@ -5,3 +5,13 @@
 
 // Enhance TypeScript's built-in typings.
 import '@total-typescript/ts-reset';
+
+// Augment Env with custom env vars (merged with HydrogenEnv from Hydrogen).
+declare global {
+  interface Env {
+    ERP_API_URL?: string;
+    SHOPIFY_HANDLE?: string;
+    SWAGGER_API_URL?: string;
+    SWAGGER_API_AUTH?: string;
+  }
+}
