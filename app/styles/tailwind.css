@@ -89,5 +89,9 @@ button.theme_button_hmenu {
     @apply bg-black text-white font-bold text-[1rem] py-1 px-12 border border-black rounded-[24px] cursor-pointer hover:bg-transparent hover:text-black hover:border-black transition-all duration-450;
 }
 
+input.input-border {
+    @apply border border-quinary rounded-[24px] text-primary bg-white p-3 focus:outline-none;
+}
+
 
 
