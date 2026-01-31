@@ -1,5 +1,3 @@
-import type { subscribe } from "graphql";
-
 // Type definitions for footer data structures
 export interface FooterLink {
   label: string;
