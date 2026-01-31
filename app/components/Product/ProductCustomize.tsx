@@ -6,7 +6,9 @@ import DiamondSearch from './DiamondSearch';
 
 export const CustomizationPanel: React.FC<{
   initialTab?: 'custom' | 'specific';
-}> = ({ initialTab = 'custom' }) => {
+  stoneTypeOptions?: { id: string; label: string; icon: string }[];
+  shapeOptions?: { id: string; label: string; icon: string }[];
+}> = ({ initialTab = 'custom', stoneTypeOptions, shapeOptions }) => {
   const [tab, setTab] = useState<'custom' | 'specific'>(initialTab);
   // --- TabOptions component -------------------------------------------------------
 
@@ -39,7 +41,7 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-3"
             columns={4}
-            options={[
+            options={stoneTypeOptions || [
               {
                 id: 'lab',
                 label: 'Lab Grown Diamond',
@@ -81,7 +83,7 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-3"
             columns={5}
-            options={[
+            options={shapeOptions || [
               {
                 id: 'round',
                 label: 'Round',
@@ -265,9 +267,9 @@ export const CustomizationPanel: React.FC<{
 
       </div>
 
-      {tab == "specific" && 
-      
-      <DiamondSearch/>
+      {tab == "specific" &&
+
+        <DiamondSearch />
       }
     </div>
   );

@@ -2,99 +2,42 @@ import { Image } from '@shopify/hydrogen';
 import React, { useState } from 'react';
 import InfoText from '../Common/InfoText';
 
-type Props = {
-  onChange?: (selection: {
-    settingStyle: string;
-    bandStyle: string;
-    shankWidth: string;
-  }) => void;
+export type OptionValue = {
+  id: string;
+  title: string;
+  img: string;
+  inputValue: string;
 };
 
-const ProductOptions = ({ onChange }: Props) => {
-  const groups = [
-    {
-      key: 'setting',
-      label: 'Setting Style',
-      name: 'option[119219]',
-      options: [
-        {
-          id: 'optval_526',
-          title: 'Plain',
-          img: '/assets/images/icons/setpln_ww.svg',
-          inputValue: '826942',
-        },
-        {
-          id: 'optval_527',
-          title: 'Hidden Halo',
-          img: '/assets/images/icons/setpln_ww.svg',
-          inputValue: '826944',
-        },
-      ],
-    },
-    {
-      key: 'band',
-      label: 'Band Style',
-      name: 'option[119220]',
-      options: [
-        {
-          id: 'optval_528',
-          title: 'Plain',
-          img: '/assets/images/icons/bandpln_ww.svg',
-          inputValue: '826794',
-        },
-        {
-          id: 'optval_529',
-          title: 'Pave',
-          img: '/assets/images/icons/bandpln_ww.svg',
-          inputValue: '826948',
-        },
-      ],
-    },
-    {
-      key: 'shank',
-      label: 'Shank Width',
-      name: 'option[119221]',
-      info: {
-        href: 'https://www.abelini.com/index.php?route=information/information|popUp&name=shank_width_popup',
-        text: 'How to Choose?',
-      },
-      options: [
-        {
-          id: 'optval_530',
-          title: 'Standard',
-          img: '/assets/images/icons/shnkstd_ww.svg',
-          inputValue: '826796',
-        },
-        {
-          id: 'optval_531',
-          title: 'Large',
-          img: '/assets/images/icons/shnkstd_ww.svg',
-          inputValue: '826797',
-        },
-      ],
-    },
-  ];
-
-  const initialSelected: Record<string, string> = {};
-  groups.forEach((g) => {
-    initialSelected[g.key] = g.options[0].id;
-  });
-
-  const [selected, setSelected] =
-    useState<Record<string, string>>(initialSelected);
-
-  const emitChange = () => {
-    onChange?.({
-      settingStyle: selected.setting,
-      bandStyle: selected.band,
-      shankWidth: selected.shank,
-    });
+export type OptionGroup = {
+  key: string;
+  label: string;
+  name: string;
+  options: OptionValue[];
+  info?: {
+    href: string;
+    text: string;
   };
+};
+
+type Props = {
+  groups?: OptionGroup[];
+  onChange?: (selection: Record<string, string>) => void;
+};
+
+const ProductOptions = ({ groups = [], onChange }: Props) => {
+  const [selected, setSelected] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    groups.forEach((g) => {
+      initial[g.key] = g.options[0]?.id || '';
+    });
+    return initial;
+  });
 
   const select = (groupKey: string, id: string) => {
     setSelected((prev) => {
       const next = { ...prev, [groupKey]: id };
-      setTimeout(emitChange, 0);
+      setTimeout(() => onChange?.(next), 0);
       return next;
     });
   };
@@ -140,8 +83,8 @@ const ProductOptions = ({ onChange }: Props) => {
                       title={opt.title}
                       onClick={() => select(group.key, opt.id)}
                       className={`rounded-full option_square text-center flex items-center justify-center transition-transform duration-150 focus:outline-none ${selected[group.key] === opt.id
-                          ? 'ring-1 ring-[#ef9000] bg-[#f8f4ef] cursor-pointer scale-105'
-                          : ''
+                        ? 'ring-1 ring-[#ef9000] bg-[#f8f4ef] cursor-pointer scale-105'
+                        : ''
                         }`}
                     >
                       <Image

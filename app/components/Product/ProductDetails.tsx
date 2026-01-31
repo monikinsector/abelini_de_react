@@ -10,12 +10,19 @@ import Button from '../Common/Button';
 import Modal from '../Common/Modal';
 import PriceMatchGuarantee from './PriceMatchGuarantee';
 import DiamondCertificate from './DiamondCertificate';
+import type { MappedProductOptions } from '@shopify/hydrogen';
+import type { OptionGroup } from './ProductOptions';
 
 export type ProductDetailsProps = {
   title: string;
   sku?: string;
   reviewsText?: string;
   rating?: number;
+  highStreetPrice?: string;
+  ourPrice?: string;
+  salePrice?: string;
+  productOptions?: MappedProductOptions[];
+  productOptionGroups?: OptionGroup[];
 };
 
 const IconButtons = () => {
@@ -75,14 +82,14 @@ export const PriceArea: React.FC<{
   salePrice?: string;
   saleBadge?: React.ReactNode;
 }> = ({
-  highStreet = '£712',
-  ourPrice = '£407',
-  salePrice = '£358',
+  highStreet,
+  ourPrice,
+  salePrice,
   saleBadge,
 }) => {
     return (
       <div>
-        <div className="flex block md:hidden">
+        <div className="flex md:hidden">
           <div className="bg-[#f8f4ef]  p-3 flex-1 rounded-tl-xl rounded-bl-xl">
             <div className=" text-[#575757] bg-[#f8g4ef]">
               High Street{' '}
@@ -106,21 +113,25 @@ export const PriceArea: React.FC<{
         <div className="hidden md:flex mt-2 mb-4 md:justify-start gap-4">
           <div>
             <div className="md:flex items-center gap-2 hidden mt-2 mb-4 md:mb-0">
-              <div className="text-xs text-[#575757]">
-                <div className="">High Street</div>
-                <div className="font-bold text-[15px]">£700</div>
-              </div>
+              {highStreet && (
+                <div className="text-xs text-[#575757]">
+                  <div className="">High Street</div>
+                  <div className="font-bold text-[15px]">{highStreet}</div>
+                </div>
+              )}
 
-              <div className="text-black text-4xl font-normal">/</div>
+              {highStreet && ourPrice && <div className="text-black text-4xl font-normal">/</div>}
 
-              <div className="text-xs text-[#575757]">
-                <div className="">Our Price</div>
-                <div className="font-bold text-[15px]">£400</div>
-              </div>
+              {ourPrice && (
+                <div className="text-xs text-[#575757]">
+                  <div className="">Our Price</div>
+                  <div className="font-bold text-[15px]">{ourPrice}</div>
+                </div>
+              )}
 
-              <div className="text-black text-4xl font-normal">/</div>
+              {ourPrice && salePrice && <div className="text-black text-4xl font-normal">/</div>}
 
-              <div className="text-3xl font-bold text-black">£380</div>
+              {salePrice && <div className="text-3xl font-bold text-black">{salePrice}</div>}
             </div>
 
             <div className="block md:flex items-center text-xs text-[#0a5050] pt-1">
@@ -206,6 +217,11 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   sku,
   reviewsText,
   rating = 0,
+  highStreetPrice,
+  ourPrice,
+  salePrice,
+  productOptions,
+  productOptionGroups,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -239,7 +255,11 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       {/* Flash Sale and Price */}
       <div className="mt-2 mb-4 md:m-0 flex flex-col gap-4 md:hidden">
         <Alert />
-        <PriceArea />
+        <PriceArea
+          highStreet={highStreetPrice}
+          ourPrice={ourPrice}
+          salePrice={salePrice}
+        />
       </div>
 
       {/* Delivery / info box */}
@@ -247,6 +267,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
       <div className="hidden md:block">
         <PriceArea
+          highStreet={highStreetPrice}
+          ourPrice={ourPrice}
+          salePrice={salePrice}
           saleBadge={
             <div className="flex flex-col justify-center items-center md:flex-1">
               <div className="ml-4 bg-[#e4644533] rounded-lg p-1 flex items-center gap-2 w-full">
@@ -306,15 +329,38 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       <CTAButtons />
 
       <div className="mt-6 flex md:items-center justify-between md:flex-row flex-col gap-4">
-        <MetalOptions />
+        <MetalOptions
+          metals={productOptions?.find((o) => o.name === 'Metal')?.optionValues.map((v) => ({
+            label: v.name.includes('9K') ? '9k' : v.name.includes('18K') ? '18k' : 'plt',
+            gradientColor: v.name.includes('White')
+              ? 'linear-gradient(to bottom, #f4f4f4 0, #ccc 99%, #ccc 100%)'
+              : v.name.includes('Yellow')
+                ? 'linear-gradient(to bottom, #e6c17e 0, #c7a369 99%, #c7a369 100%)'
+                : v.name.includes('Rose')
+                  ? 'linear-gradient(to bottom, #e3b591 0, #c99d81 100%)'
+                  : 'linear-gradient(to bottom, #c7c7c7 0, #9e9e9e 99%, #9e9e9e 100%)',
+          }))}
+          label={productOptions?.find((o) => o.name === 'Metal')?.selectedValue || ''}
+        />
         <RingSizeSelector />
       </div>
 
       {/* Setting / Band / Shank choices */}
 
-      <ProductOptions />
+      <ProductOptions groups={productOptionGroups} />
 
-      <CustomizationPanel />
+      <CustomizationPanel
+        stoneTypeOptions={productOptions?.find((o) => o.name === 'Stone type')?.optionValues.map((v) => ({
+          id: v.name.toLowerCase().replace(/\s+/g, '-'),
+          label: v.name,
+          icon: '/assets/images/icons/di.svg',
+        }))}
+        shapeOptions={productOptions?.find((o) => o.name === 'Shape')?.optionValues.map((v) => ({
+          id: v.name.toLowerCase().replace(/\s+/g, '-'),
+          label: v.name,
+          icon: '/assets/images/icons/rnd.svg',
+        }))}
+      />
 
       <div className='flex flex-col gap-2 justify-center items-center m-2'>
         {/* Desktop Add to cart and Wishlist */}
@@ -326,8 +372,8 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <IconButtons />
           </div>
         </div>
-        <Button className='w-full mx-3.75 block md:hidden' variant="orange">Add to Cart</Button>
-        <Button variant="black" className="w-full mx-3.75 block md:hidden">
+        <Button className='w-full mx-3.75 md:hidden' variant="orange">Add to Cart</Button>
+        <Button variant="black" className="w-full mx-3.75 md:hidden">
           Book Store Appointment
         </Button>
 
@@ -342,7 +388,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         </div>
 
         {/* mobile  */}
-        <div className='flex items-center gap-2 w-full block md:hidden'>
+        <div className='flex items-center gap-2 w-full md:hidden'>
           <Button variant="outline" className="w-full md:mx-3.75">
             Order Sample
           </Button>

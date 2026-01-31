@@ -110,14 +110,32 @@ const SHAPE_OPTIONS: OptionItem[] = [
   { label: 'Heart', value: 'heart', image: '/assets/images/icons/rnd.svg' },
 ];
 
-export default function SideAccordionSelector() {
+export default function SideAccordionSelector({
+  metalOptions = METAL_OPTIONS,
+  stoneOptions = STONE_OPTIONS,
+  shapeOptions = SHAPE_OPTIONS,
+  initialCarat = 1,
+  selectedOptions = {},
+}: {
+  metalOptions?: OptionItem[];
+  stoneOptions?: OptionItem[];
+  shapeOptions?: OptionItem[];
+  initialCarat?: number;
+  selectedOptions?: Record<string, string>;
+}) {
   const [activeTab, setActiveTab] = useState<TabKey>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const [metal, setMetal] = useState(METAL_OPTIONS[0]);
-  const [stone, setStone] = useState(STONE_OPTIONS[0]);
-  const [shape, setShape] = useState(SHAPE_OPTIONS[0]);
-  const [carat, setCarat] = useState(1);
+  const [metal, setMetal] = useState(
+    metalOptions.find((o) => o.value === selectedOptions['Metal']) || metalOptions[0],
+  );
+  const [stone, setStone] = useState(
+    stoneOptions.find((o) => o.value === selectedOptions['Stone type']) || stoneOptions[0],
+  );
+  const [shape, setShape] = useState(
+    shapeOptions.find((o) => o.value === selectedOptions['Shape']) || shapeOptions[0],
+  );
+  const [carat, setCarat] = useState(initialCarat);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -205,15 +223,14 @@ export default function SideAccordionSelector() {
         <div
           className={`absolute inset-0 z-20 flex items-center justify-center
             transition-all duration-500 ease-out
-            ${
-              activeTab
-                ? 'translate-x-0 opacity-100'
-                : `${getPanelInitialState()} pointer-events-none`
+            ${activeTab
+              ? 'translate-x-0 opacity-100'
+              : `${getPanelInitialState()} pointer-events-none`
             }`}
         >
           {activeTab === 'metal' && (
             <OptionGrid
-              options={METAL_OPTIONS}
+              options={metalOptions}
               selected={metal}
               onSelect={(o) => {
                 setMetal(o);
@@ -223,7 +240,7 @@ export default function SideAccordionSelector() {
           )}
           {activeTab === 'stone' && (
             <OptionGrid
-              options={STONE_OPTIONS}
+              options={stoneOptions}
               selected={stone}
               onSelect={(o) => {
                 setStone(o);
@@ -233,7 +250,7 @@ export default function SideAccordionSelector() {
           )}
           {activeTab === 'shape' && (
             <OptionGrid
-              options={SHAPE_OPTIONS}
+              options={shapeOptions}
               selected={shape}
               onSelect={(o) => {
                 setShape(o);
