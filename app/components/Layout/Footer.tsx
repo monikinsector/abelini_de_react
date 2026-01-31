@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef} from 'react';
 import {Await, Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import { useFetcher } from 'react-router-dom';
+import { generateEventId } from '~/lib/analytics';
 
 import type {FooterQuery} from 'storefrontapi.generated';
 import {
@@ -44,12 +45,31 @@ function FooterMenu() {
   
   const isSubmitting = fetcher.state === 'submitting';
   // Standardized response check
-  const res = fetcher.data as { success: boolean; message?: string } | undefined;
+  const res = fetcher.data as { success?: boolean; message?: string, email?: string, sha256_email?: string } | undefined;
 
   // Clear form only on true success
   useEffect(() => {
     if (res?.success === true && formRef.current) {
       formRef.current.reset();
+
+      if (typeof globalThis === 'undefined') return;
+      // `dataLayer` is a GTM-managed global with a dynamic schema (mixed JSON/string values).
+      // TypeScript cannot infer its shape reliably, so `any` is used intentionally here.
+      const dataLayer = (globalThis as any).dataLayer = (globalThis as any).dataLayer || [];
+
+        dataLayer.push({
+          event: 'subscribe',
+          _clear: true,
+          event_data: {
+            label: 'newsletter',
+            location: 'footer',
+          },
+          id: generateEventId(),
+          user: {
+            email: res?.email,
+            email_sha256: res?.sha256_email,
+          },
+        });
     }
   }, [res]);
 
