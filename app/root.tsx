@@ -88,11 +88,12 @@ export async function loader(args: Route.LoaderArgs) {
   const {storefront, env} = args.context;
 
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
-  const market = marketData.localization.market;
+  const market = marketData?.localization?.market ?? null;
+  const marketMetafields = (market?.metafields ?? []).filter(
+    (m) => m != null
+  );
   const metafields: Record<string, string | null> = Object.fromEntries(
-    market.metafields
-      .filter((m) => m !== null && m !== undefined)
-      .map((m) => [m!.key, m!.value])
+    marketMetafields.map((m) => [m!.key, m!.value])
   );
   const heroBannerId = (JSON.parse(metafields.home_banner || '[]') as string[])[0] as string | undefined;
   let heroBanner: Record<string, any> = {};
@@ -111,10 +112,11 @@ export async function loader(args: Route.LoaderArgs) {
     }
   }
 
-  // Transform metafields to match PageLayout expected structure
+  // Transform metafields to match PageLayout expected structure (guard against null)
+  const safeMetafields = metafields ?? {};
   const transformedMetafields: { metafields: { [key: string]: string } } = {
     metafields: Object.fromEntries(
-      Object.entries(metafields).map(([key, value]) => [key, value ?? ''])
+      Object.entries(safeMetafields).map(([key, value]) => [key, value ?? ''])
     )
   };
 
