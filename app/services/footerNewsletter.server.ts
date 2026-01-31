@@ -9,12 +9,16 @@ interface ERPRawResponse {
     status?: string;
     success?: boolean;
     message: string;
+    email?: string;
+    sha256_email?: string;
 }
 
 // Define the clean response you want to send back to the UI
 export interface NewsletterAPIResponse {
     success: boolean;
     message: string;
+    email: string;
+    sha256_email: string;
 }
 
 /**
@@ -41,17 +45,19 @@ export async function subscribeToNewsletter(
         });
 
         if (!response.ok) {
-            return { success: false, message: 'External server error' };
+            return { success: false, message: 'External server error', email:payload.email, sha256_email: '' };
         }
 
         const result = await response.json() as ERPRawResponse;
 
         return {
             success: result?.status === 'success' || result?.success === true,
-            message: result?.message || 'Subscription successful!'
+            message: result?.message || 'Subscription successful!',
+            email: payload?.email || '',
+            sha256_email: result?.sha256_email || ''
         };
     } catch (error) {
         console.error('ERP API Error:', error);
-        return { success: false, message: 'Service temporarily unavailable.' };
+        return { success: false, message: 'Service temporarily unavailable.', email:'', sha256_email: '' };
     }
 }

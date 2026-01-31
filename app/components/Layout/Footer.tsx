@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef} from 'react';
 import {Await, Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import { useFetcher } from 'react-router-dom';
+import { generateEventId } from '~/lib/analytics';
 
 import type {FooterQuery} from 'storefrontapi.generated';
 import {
@@ -15,6 +16,8 @@ import {
   type SocialMediaLink,
   type FooterLinkItem,
 } from './Data/layout.data';
+
+import {FormAlert} from '~/components/Common/FormAlert';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -44,12 +47,31 @@ function FooterMenu() {
   
   const isSubmitting = fetcher.state === 'submitting';
   // Standardized response check
-  const res = fetcher.data as { success: boolean; message?: string } | undefined;
+  const res = fetcher.data as { success?: boolean; message?: string, email?: string, sha256_email?: string } | undefined;
 
   // Clear form only on true success
   useEffect(() => {
     if (res?.success === true && formRef.current) {
       formRef.current.reset();
+
+      if (typeof globalThis === 'undefined') return;
+      // `dataLayer` is a GTM-managed global with a dynamic schema (mixed JSON/string values).
+      // TypeScript cannot infer its shape reliably, so `any` is used intentionally here.
+      const dataLayer = (globalThis as any).dataLayer = (globalThis as any).dataLayer || [];
+
+        dataLayer.push({
+          event: 'subscribe',
+          _clear: true,
+          event_data: {
+            label: 'newsletter',
+            location: 'footer',
+          },
+          id: generateEventId(),
+          user: {
+            email: res?.email,
+            email_sha256: res?.sha256_email,
+          },
+        });
     }
   }, [res]);
 
@@ -72,33 +94,10 @@ function FooterMenu() {
             ref={formRef}
             className="flex flex-col gap-3"
           >
-            {/* SUCCESS MESSAGE */}
-            {(res?.success === true) && (
-              <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-3 px-5 mb-4 border border-[#c3e6cb] bg-[#d4edda] text-[#155724] rounded flex items-center gap-2">
-                  <Image 
-                    src="/assets/images/icons/fa-check-circle.svg" 
-                    alt="Check Circle" 
-                    className="w-5!"
-                  />
-                  <span className="text-p-14">Your details submitted successfully!</span>
-                </div>
-              </div>
-            )}
-
-            {/* ERROR MESSAGE (Shows "Email already taken", "Invalid Domain", etc) */}
-            {(res?.success === false) && (res?.message) && (
-              <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-3 px-5 mb-4 border border-[#f5c6cb] bg-[#f8d7da] text-[#721c24] rounded flex items-center gap-2">
-                    <Image 
-                      src="/assets/images/icons/fa-exclamation-circle.svg" 
-                      alt="Exclamation Circle" 
-                      className="w-5!"
-                    />
-                  <span className="text-p-14">{res.message}</span>
-                </div>
-              </div>
-            )}
+            <FormAlert 
+              success={res?.success} 
+              message={res?.success ? 'Your details submitted successfully!' : res?.message} 
+            />
             <div className="grid grid-cols-1 lg:grid-cols-12 w-full gap-y-3 lg:gap-y-2 lg:gap-x-4">
               {/* Name Input */}
               <div className="lg:col-span-4 col-span-12">

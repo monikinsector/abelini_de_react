@@ -14,5 +14,6 @@ declare global {
     SWAGGER_API_URL?: string;
     SWAGGER_API_AUTH?: string;
     CSRF_TOKEN?: string;
+    PUBLIC_GTM_ID?: string;
   }
 }
