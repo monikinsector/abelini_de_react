@@ -10,6 +10,7 @@ import {
   CUSTOMER_SERVICE_LINKS,
   SOCIAL_MEDIA_LINKS,
   FOOTER_LINKS,
+  textSubscribe,
   type FooterSection,
   type FooterLink,
   type CustomerServiceLink,
@@ -82,7 +83,7 @@ function FooterMenu() {
         {/* Heading */}
         <div className="flex justify-center lg:justify-start mb-6">
           <p className="text-h2-m lg:text-h2 leading-h2-m lg:leading-h2 font-bold text-primary my-4 tracking-[1px]">
-            Stay In Touch!
+            {textSubscribe.stayInTouch}
           </p>
         </div>
 
@@ -96,7 +97,7 @@ function FooterMenu() {
           >
             <FormAlert 
               success={res?.success} 
-              message={res?.success ? 'Your details submitted successfully!' : res?.message} 
+              message={res?.message} 
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 w-full gap-y-3 lg:gap-y-2 lg:gap-x-4">
               {/* Name Input */}
@@ -104,7 +105,7 @@ function FooterMenu() {
                 <input
                   name="name"
                   type="text"
-                  placeholder="Your Name *"
+                  placeholder={textSubscribe.yourName}
                   required
                   disabled={isSubmitting}
                   className="w-full input-border"
@@ -116,7 +117,7 @@ function FooterMenu() {
                 <input
                   name="email"
                   type="email"
-                  placeholder="Your email *"
+                  placeholder={textSubscribe.yourEmail}
                   required
                   disabled={isSubmitting}
                   className="w-full input-border"
@@ -130,7 +131,7 @@ function FooterMenu() {
                   disabled={isSubmitting}
                   className="w-full btn-black"
                 >
-                  {isSubmitting ? 'Subscribing...' : 'Subscribe'}
+                  {isSubmitting ? textSubscribe.subscribing : textSubscribe.subscribe}
                 </button>
               </div>
 
@@ -150,10 +151,7 @@ function FooterMenu() {
                     htmlFor="subcribe-input" 
                     className="text-secondary text-p-10 tracking-[0.3px]"
                   >
-                    By subscribing, some personal data such as your name and email address are collected and stored securely for the purposes of sending you order updates, special offers, and other promotional materials. For further information on how we manage your data, please see our{' '}
-                    <a href="/privacy-policy#email-subscription" target="_blank" className="underline font-medium">
-                      Privacy Notice
-                    </a>
+                    {textSubscribe.privacyNoticeText}
                   </label>
                 </div>
               </div>
