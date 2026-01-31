@@ -185,3 +185,12 @@ export const FOOTER_LINKS: FooterLinkItem[] = [
     icon: '/assets/images/icons/sitemap.svg',
   },
 ];
+
+export const textSubscribe = {
+    stayInTouch: 'Stay In Touch!',
+    yourName: 'Your Name *',
+    yourEmail: 'Your email *',
+    subscribing: 'Subscribing...',
+    subscribe: 'Subscribe',
+    privacyNoticeText: 'By subscribing, some personal data such as your name and email address are collected and stored securely for the purposes of sending you order updates, special offers, and other promotional materials. For further information on how we manage your data, please see our <a href="/privacy-policy#email-subscription" target="_blank" className="underline font-medium">Privacy Notice</a>'
+}
