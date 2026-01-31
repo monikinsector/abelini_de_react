@@ -17,6 +17,8 @@ import {
   type FooterLinkItem,
 } from './Data/layout.data';
 
+import {FormAlert} from '~/components/Common/FormAlert';
+
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
 }
@@ -92,33 +94,10 @@ function FooterMenu() {
             ref={formRef}
             className="flex flex-col gap-3"
           >
-            {/* SUCCESS MESSAGE */}
-            {(res?.success === true) && (
-              <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-3 px-5 mb-4 border border-[#c3e6cb] bg-[#d4edda] text-[#155724] rounded flex items-center gap-2">
-                  <Image 
-                    src="/assets/images/icons/fa-check-circle.svg" 
-                    alt="Check Circle" 
-                    className="w-5!"
-                  />
-                  <span className="text-p-14">Your details submitted successfully!</span>
-                </div>
-              </div>
-            )}
-
-            {/* ERROR MESSAGE (Shows "Email already taken", "Invalid Domain", etc) */}
-            {(res?.success === false) && (res?.message) && (
-              <div className="lg:col-span-4 col-span-12">
-                <div className="relative py-3 px-5 mb-4 border border-[#f5c6cb] bg-[#f8d7da] text-[#721c24] rounded flex items-center gap-2">
-                    <Image 
-                      src="/assets/images/icons/fa-exclamation-circle.svg" 
-                      alt="Exclamation Circle" 
-                      className="w-5!"
-                    />
-                  <span className="text-p-14">{res.message}</span>
-                </div>
-              </div>
-            )}
+            <FormAlert 
+              success={res?.success} 
+              message={res?.success ? 'Your details submitted successfully!' : res?.message} 
+            />
             <div className="grid grid-cols-1 lg:grid-cols-12 w-full gap-y-3 lg:gap-y-2 lg:gap-x-4">
               {/* Name Input */}
               <div className="lg:col-span-4 col-span-12">
