@@ -533,7 +533,7 @@ export default function ProductDetail() {
 /**
  * Helper function to extract metafields into a more usable format
  */
-function extractMetafields(metafields: any[]) {
+export function extractMetafields(metafields: any[]) {
   if (!metafields) return {};
 
   return metafields.reduce((acc, metafield) => {
@@ -548,7 +548,7 @@ function extractMetafields(metafields: any[]) {
  * Helper function to build dynamic product title
  * Format: [Setting Type] [Shape] [Metal] [Stone Type] [Unique Word] [Style] [Earring Type] [Category]
  */
-function buildProductTitle(params: {
+export function buildProductTitle(params: {
   settingType?: string;
   shape?: string;
   metal?: string;
@@ -577,7 +577,7 @@ function buildProductTitle(params: {
 /**
  * Helper function to generate breadcrumbs from product data
  */
-function generateBreadcrumbs(category: string, title: string) {
+export function generateBreadcrumbs(category: string, title: string) {
   return [
     { label: 'Home', href: '/' },
     {
@@ -592,10 +592,10 @@ function generateBreadcrumbs(category: string, title: string) {
  * Helper function to format SKU
  * RINE3170_9KW_MSNT_EMR -> RINE3170-MSNT-EMR
  */
-function formatSku(sku: string | undefined | null) {
+export function formatSku(sku: string | undefined | null) {
   if (!sku) return '';
   const parts = sku.split('_');
-  if (parts.length > 1) {
+  if (parts.length > 2) {
     // Remove the 2nd part (metal type) and join others with '-'
     const newParts = [parts[0], ...parts.slice(2)];
     return newParts.join('-');
