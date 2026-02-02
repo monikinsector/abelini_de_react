@@ -151,7 +151,14 @@ function FooterMenu() {
                     htmlFor="subcribe-input" 
                     className="text-secondary text-p-10 tracking-[0.3px]"
                   >
-                    {textSubscribe.privacyNoticeText}
+                    {textSubscribe.privacyText}
+                    <a 
+                      href="/privacy-policy#email-subscription" 
+                      target="_blank" 
+                      className="underline font-medium"
+                    >
+                      {textSubscribe.privacyLinkText}
+                    </a>
                   </label>
                 </div>
               </div>
