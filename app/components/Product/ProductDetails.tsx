@@ -1,5 +1,6 @@
 import { Image } from '@shopify/hydrogen';
 import React, { useState } from 'react';
+import { useLocation } from 'react-router';
 import Ratings from '~/components/Common/Ratings';
 import Alert from '../Common/Alert';
 import RingSizeSelector from './RingSizeSelector';
@@ -224,6 +225,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   productOptionGroups,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
   return (
     <div className="px-2">
       <div className="flex items-start justify-between">
@@ -332,6 +334,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         <MetalOptions
           metals={productOptions?.find((o) => o.name === 'Metal')?.optionValues.map((v) => ({
             label: v.name.includes('9K') ? '9k' : v.name.includes('18K') ? '18k' : 'plt',
+            value: v.name, // The actual metal value like "9K White Gold"
             gradientColor: v.name.includes('White')
               ? 'linear-gradient(to bottom, #f4f4f4 0, #ccc 99%, #ccc 100%)'
               : v.name.includes('Yellow')
@@ -340,7 +343,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   ? 'linear-gradient(to bottom, #e3b591 0, #c99d81 100%)'
                   : 'linear-gradient(to bottom, #c7c7c7 0, #9e9e9e 99%, #9e9e9e 100%)',
           }))}
-          label={productOptions?.find((o) => o.name === 'Metal')?.selectedValue || ''}
+          label={(() => {
+            const metalOption = productOptions?.find((o) => o.name === 'Metal');
+            const searchParams = new URLSearchParams(location.search);
+            const selectedMetal = searchParams.get('Metal');
+            return selectedMetal || metalOption?.optionValues?.[0]?.name || '';
+          })()}
         />
         <RingSizeSelector />
       </div>
@@ -353,11 +361,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         stoneTypeOptions={productOptions?.find((o) => o.name === 'Stone type')?.optionValues.map((v) => ({
           id: v.name.toLowerCase().replace(/\s+/g, '-'),
           label: v.name,
+          value: v.name, // The actual stone type value
           icon: '/assets/images/icons/di.svg',
         }))}
         shapeOptions={productOptions?.find((o) => o.name === 'Shape')?.optionValues.map((v) => ({
           id: v.name.toLowerCase().replace(/\s+/g, '-'),
           label: v.name,
+          value: v.name, // The actual shape value
           icon: '/assets/images/icons/rnd.svg',
         }))}
       />

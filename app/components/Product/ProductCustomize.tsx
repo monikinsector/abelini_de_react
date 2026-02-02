@@ -6,11 +6,10 @@ import DiamondSearch from './DiamondSearch';
 
 export const CustomizationPanel: React.FC<{
   initialTab?: 'custom' | 'specific';
-  stoneTypeOptions?: { id: string; label: string; icon: string }[];
-  shapeOptions?: { id: string; label: string; icon: string }[];
+  stoneTypeOptions?: { id: string; label: string; icon: string; value: string }[];
+  shapeOptions?: { id: string; label: string; icon: string; value: string }[];
 }> = ({ initialTab = 'custom', stoneTypeOptions, shapeOptions }) => {
   const [tab, setTab] = useState<'custom' | 'specific'>(initialTab);
-  // --- TabOptions component -------------------------------------------------------
 
   return (
     <div className="mt-4 rounded-md overflow-hidden ">
@@ -23,14 +22,14 @@ export const CustomizationPanel: React.FC<{
         </button>
         <button
           onClick={() => setTab('specific')}
-          className={`flex-1 py-3 cursor-pointer ${tab === 'specific' ? 'bg-[#ef90001a] border-b-4 border-b-[#ef9000]' : 'bg-[#f4f4f4] border-b-2 border-b-[#cfcfcf]'}`}
+          className={`flex-1 py-3 cursor-pointer rounded-tr-[14px] ${tab === 'specific' ? 'bg-[#ef90001a] border-b-4 border-b-[#ef9000]' : 'bg-[#f4f4f4] border-b-2 border-b-[#cfcfcf]'}`}
         >
           Choose Specific Diamond
         </button>
       </div>
 
       <div className="p-4 bg-[#f4f4f4] flex flex-col gap-8 rounded-b-xl">
-        {/* Stone type (replaced with TabOptions) */}
+        {/* Stone type */}
         <div className="mt-4">
           <div className="flex items-center justify-between">
             <div className="text-sm leading-4 flex gap-2 items-center">
@@ -38,39 +37,14 @@ export const CustomizationPanel: React.FC<{
               <InfoText text="How to Choose?" href="/ring-size-guide" />
             </div>
           </div>
-          <TabOptions
-            className="mt-3"
-            columns={4}
-            options={stoneTypeOptions || [
-              {
-                id: 'lab',
-                label: 'Lab Grown Diamond',
-                icon: '/assets/images/icons/di.svg',
-              },
-              {
-                id: 'natural',
-                label: 'Natural Diamond',
-                icon: '/assets/images/icons/di.svg',
-              },
-              {
-                id: 'moissanite',
-                label: 'Moissanite',
-                icon: '/assets/images/icons/di.svg',
-              },
-              {
-                id: 'black',
-                label: 'Black Diamond',
-                icon: '/assets/images/icons/di.svg',
-              },
-              { id: 'ruby', label: 'Ruby', icon: '/assets/images/icons/di.svg' },
-              {
-                id: 'emerald',
-                label: 'Emerald',
-                icon: '/assets/images/icons/di.svg',
-              },
-            ]}
-            initialSelected={0}
-          />
+          {stoneTypeOptions && (
+            <TabOptions
+              className="mt-3"
+              columns={4}
+              options={stoneTypeOptions}
+              optionName="Stone type"
+            />
+          )}
         </div>
 
         {/* Shape */}
@@ -80,55 +54,14 @@ export const CustomizationPanel: React.FC<{
               <span>Shape</span>
             </div>
           </div>
-          <TabOptions
-            className="mt-3"
-            columns={5}
-            options={shapeOptions || [
-              {
-                id: 'round',
-                label: 'Round',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'princess',
-                label: 'Princess',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'emerald',
-                label: 'Emerald',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'asscher',
-                label: 'Asscher',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              { id: 'oval', label: 'Oval', icon: '/assets/images/icons/rnd.svg' },
-              { id: 'pear', label: 'Pear', icon: '/assets/images/icons/rnd.svg' },
-              {
-                id: 'heart',
-                label: 'Heart',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'marquise',
-                label: 'Marquise',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'cushion',
-                label: 'Cushion',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-              {
-                id: 'radiant',
-                label: 'Radiant',
-                icon: '/assets/images/icons/rnd.svg',
-              },
-            ]}
-            initialSelected={0}
-          />
+          {shapeOptions && (
+            <TabOptions
+              className="mt-3"
+              columns={5}
+              options={shapeOptions}
+              optionName="Shape"
+            />
+          )}
         </div>
 
         {/* Carat slider (visual) */}
@@ -164,17 +97,18 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-2"
             labelClassName="text-sm!"
+            columns={4}
             options={[
-              { id: 'if', label: 'IF' },
-              { id: 'vvs1', label: 'VVS1' },
-              { id: 'vvs2', label: 'VVS2' },
-              { id: 'vs1', label: 'VS1' },
-              { id: 'vs2', label: 'VS2' },
-              { id: 'si1', label: 'SI1' },
-              { id: 'si2', label: 'SI2' },
-              { id: 'i1', label: 'I1' },
+              { id: 'if', label: 'IF', value: 'IF' },
+              { id: 'vvs1', label: 'VVS1', value: 'VVS1' },
+              { id: 'vvs2', label: 'VVS2', value: 'VVS2' },
+              { id: 'vs1', label: 'VS1', value: 'VS1' },
+              { id: 'vs2', label: 'VS2', value: 'VS2' },
+              { id: 'si1', label: 'SI1', value: 'SI1' },
+              { id: 'si2', label: 'SI2', value: 'SI2' },
+              { id: 'i1', label: 'I1', value: 'I1' },
             ]}
-            initialSelected={1}
+            optionName="Clarity"
           />
         </div>
 
@@ -188,15 +122,16 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-2"
             labelClassName="text-sm!"
+            columns={6}
             options={[
-              { id: 'D', label: 'D' },
-              { id: 'E', label: 'E' },
-              { id: 'F', label: 'F' },
-              { id: 'G', label: 'G' },
-              { id: 'H', label: 'H' },
-              { id: 'I', label: 'I' },
+              { id: 'D', label: 'D', value: 'D' },
+              { id: 'E', label: 'E', value: 'E' },
+              { id: 'F', label: 'F', value: 'F' },
+              { id: 'G', label: 'G', value: 'G' },
+              { id: 'H', label: 'H', value: 'H' },
+              { id: 'I', label: 'I', value: 'I' },
             ]}
-            initialSelected={3}
+            optionName="Colour"
           />
         </div>
 
@@ -210,12 +145,13 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-2"
             labelClassName="text-sm!"
+            columns={3}
             options={[
-              { id: 'excellent', label: 'Excellent' },
-              { id: 'verygood', label: 'Very Good' },
-              { id: 'good', label: 'Good' },
+              { id: 'excellent', label: 'Excellent', value: 'Excellent' },
+              { id: 'verygood', label: 'Very Good', value: 'Very Good' },
+              { id: 'good', label: 'Good', value: 'Good' },
             ]}
-            initialSelected={2}
+            optionName="Cut"
           />
         </div>
 
@@ -229,8 +165,8 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-2"
             labelClassName="text-sm!"
-            options={[{ id: 'abelini', label: 'ABELINI' }]}
-            initialSelected={0}
+            options={[{ id: 'abelini', label: 'ABELINI', value: 'ABELINI' }]}
+            optionName="Certificate"
           />
         </div>
 
@@ -243,23 +179,8 @@ export const CustomizationPanel: React.FC<{
           <TabOptions
             className="mt-2"
             labelClassName="text-sm!"
-            options={[{ id: 'addengraving', label: 'Add Engraving' }]}
-            initialSelected={0}
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between">
-            <div className="text-sm leading-4 flex gap-2 items-center">
-              <span>Certificate</span>
-              <InfoText text="How to Choose?" href="/ring-size-guide" />
-            </div>
-          </div>
-          <TabOptions
-            className="mt-2"
-            labelClassName="text-sm!"
-            options={[{ id: 'abelini', label: 'ABELINI' }]}
-            initialSelected={0}
+            options={[{ id: 'addengraving', label: 'Add Engraving', value: 'Add Engraving' }]}
+            optionName="Engraving"
           />
         </div>
 

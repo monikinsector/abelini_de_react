@@ -175,6 +175,8 @@ export default function ProductDetail() {
     selectedOrFirstAvailableVariant: selectedVariant,
   });
 
+  const formattedSku = formatSku(selectedVariant?.sku);
+
   // Extract metafields for easier access
   const metafields = extractMetafields(product.metafields);
 
@@ -188,28 +190,55 @@ export default function ProductDetail() {
   const getTagValue = (options: string[]) =>
     product.tags?.find((tag: string) => options.includes(tag)) || '';
 
-  // Extract meta info for title from tags or product data
-  const metaForTitle = {
-    uniqueWord: 'Brilliant Cut', // Example, could be a tag
-    style: getTagValue(['Classic Solitaire', 'Halo', 'Vintage']),
-    earringType: '',
-    category: product.productType || 'Engagement Rings',
+  // Helper to format metal name (e.g., "9K White Gold" stays as is)
+  const formatMetal = (metal: string) => {
+    return metal; // Keep the full metal name as provided
   };
 
-  const dynamicTitle = buildProductTitle(
-    {
-      settingType: getTagValue(['4 Prong', '6 Prong', 'Bezel', 'Low Set', 'Basket', 'Tiffany', 'Cathedral']),
-      shape: getSelectedOption('Shape'),
-      metal: getSelectedOption('Metal'),
-      stoneType: getSelectedOption('Stone type'),
-    },
-    {
-      uniqueWord: getTagValue(['Brilliant Cut', 'Princess Cut', 'Emerald Cut']),
-      style: getTagValue(['Classic Solitaire', 'Halo', 'Vintage', 'Trilogy', 'Modern']),
-      earringType: getTagValue(['Stud', 'Hoop', 'Drop', 'Cluster']),
-      category: product.productType || 'Engagement Rings',
-    },
-  );
+  // Extract setting type from tags
+  const settingType = getTagValue(['4 Prong', '6 Prong', 'Bezel', 'Low Set', 'Basket', 'Tiffany', 'Cathedral']);
+
+  // Get selected options
+  const shape = getSelectedOption('Shape');
+  const metal = formatMetal(getSelectedOption('Metal'));
+  const stoneType = getSelectedOption('Stone type');
+
+  // Extract unique word (like "Brilliant Cut")
+  const uniqueWord = getTagValue(['Brilliant Cut', 'Princess Cut', 'Emerald Cut']);
+
+  // Extract style
+  const style = getTagValue(['Classic Solitaire', 'Halo', 'Vintage', 'Trilogy', 'Modern']);
+
+  // Extract earring type (if applicable)
+  const earringType = getTagValue(['Stud', 'Hoop', 'Drop', 'Cluster']);
+
+  // Get category
+  const category = product.productType || 'Engagement Rings';
+
+  // Build dynamic title in the format: [Setting Type] [Shape] [Metal] [Stone Type] [Unique Word] [Style] [Earring Type] [Category]
+  const dynamicTitle = buildProductTitle({
+    settingType,
+    shape,
+    metal,
+    stoneType,
+    uniqueWord,
+    style,
+    earringType,
+    category,
+  });
+
+  // Debug logging
+  console.log('Dynamic Title Components:', {
+    settingType,
+    shape,
+    metal,
+    stoneType,
+    uniqueWord,
+    style,
+    earringType,
+    category,
+    finalTitle: dynamicTitle,
+  });
 
   const productOptionGroups = product.options
     ?.filter((opt: any) => ['Setting Style', 'Band Style', 'Shank Width'].includes(opt.name))
@@ -284,7 +313,7 @@ export default function ProductDetail() {
             <div className="flex-1">
               <ProductDetails
                 title={dynamicTitle || product.title}
-                sku={selectedVariant?.sku || ''}
+                sku={formattedSku}
                 reviewsText="12000+ Customer Reviews"
                 rating={5}
                 highStreetPrice={highStreetPrice}
@@ -313,7 +342,7 @@ export default function ProductDetail() {
               </h2>
               <p className="text-sm leading-6">
                 <span className="text-[#BF8F5F]! mr-1">Reference Code:</span>
-                {selectedVariant?.sku || 'N/A'}
+                {formattedSku || 'N/A'}
               </p>
             </div>
 
@@ -387,7 +416,7 @@ export default function ProductDetail() {
                 <iframe
                   title="Customer reviews powered by Trustpilot"
                   loading="lazy"
-                  src={`https://widget.trustpilot.com/trustboxes/5717796816f630043868e2e8/index.html?templateId=5717796816f630043868e2e8&businessunitId=5982fc490000ff0005a809d7#locale=en-US&styleHeight=500px&styleWidth=100%25&theme=light&name=${encodeURIComponent(product.title)}&sku=${selectedVariant?.sku || ''}&textColor=%23191919&starColor=%2300b67a&fullwidth=false&noReviews=hide`}
+                  src={`https://widget.trustpilot.com/trustboxes/5717796816f630043868e2e8/index.html?templateId=5717796816f630043868e2e8&businessunitId=5982fc490000ff0005a809d7#locale=en-US&styleHeight=500px&styleWidth=100%25&theme=light&name=${encodeURIComponent(product.title)}&sku=${formattedSku}&textColor=%23191919&starColor=%2300b67a&fullwidth=false&noReviews=hide`}
                   style={{
                     position: 'relative',
                     height: '500px',
@@ -505,30 +534,27 @@ function extractMetafields(metafields: any[]) {
 
 /**
  * Helper function to build dynamic product title
+ * Format: [Setting Type] [Shape] [Metal] [Stone Type] [Unique Word] [Style] [Earring Type] [Category]
  */
-function buildProductTitle(
-  options: {
-    settingType?: string;
-    shape?: string;
-    metal?: string;
-    stoneType?: string;
-  },
-  meta: {
-    uniqueWord?: string;
-    style?: string;
-    earringType?: string;
-    category?: string;
-  },
-) {
+function buildProductTitle(params: {
+  settingType?: string;
+  shape?: string;
+  metal?: string;
+  stoneType?: string;
+  uniqueWord?: string;
+  style?: string;
+  earringType?: string;
+  category?: string;
+}) {
   return [
-    options.settingType,
-    options.shape,
-    options.metal,
-    options.stoneType,
-    meta.uniqueWord,
-    meta.style,
-    meta.earringType,
-    meta.category,
+    params.settingType,
+    params.shape,
+    params.metal,
+    params.stoneType,
+    params.uniqueWord,
+    params.style,
+    params.earringType,
+    params.category,
   ]
     .filter(Boolean)
     .join(' ')
@@ -555,6 +581,21 @@ function generateBreadcrumbs(product: any, metafields: Record<string, any>) {
     { label: product.productType || 'Products', href: '/products' },
     { label: product.title },
   ];
+}
+
+/**
+ * Helper function to format SKU
+ * RINE3170_9KW_MSNT_EMR -> RINE3170-MSNT-EMR
+ */
+function formatSku(sku: string | undefined | null) {
+  if (!sku) return '';
+  const parts = sku.split('_');
+  if (parts.length > 1) {
+    // Remove the 2nd part (metal type) and join others with '-'
+    const newParts = [parts[0], ...parts.slice(2)];
+    return newParts.join('-');
+  }
+  return sku.replace(/_/g, '-');
 }
 
 // GraphQL Fragments

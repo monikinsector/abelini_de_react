@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { Link, useLocation } from "react-router";
+
 export type MetalOption = {
   label: string;
+  value: string; // The actual option value (e.g., "9K White Gold")
   gradientColor?: string;
 };
 
@@ -13,15 +15,14 @@ const Badge: React.FC<{
   active,
   gradientColor = 'linear-gradient(to bottom, #f4f4f4 0, #ccc 99%, #ccc 100%)',
 }) => (
-    <button
-      type="button"
+    <div
       className={`
       h-[35px] w-[35px]
       text-[12px]
       flex items-center justify-center
       rounded-full
       text-sm font-normal cursor-pointer
-      transition-all leai
+      transition-all
       ${active
           ? ' border-4 border-[#ef900080]'
           : 'text-black hover:bg-[#dcdcdc]'
@@ -32,26 +33,19 @@ const Badge: React.FC<{
       }}
     >
       {children}
-    </button>
+    </div>
   );
 
 export const MetalOptions: React.FC<{
   metals?: MetalOption[];
-  activeIndex?: number;
   label?: string;
-  onMetalChange?: (index: number, metal: MetalOption) => void;
 }> = ({
   metals = [],
-  activeIndex: initialActiveIndex = 0,
   label = '',
-  onMetalChange,
 }) => {
-    const [activeIndex, setActiveIndex] = useState(initialActiveIndex);
-
-    const handleMetalClick = (index: number) => {
-      setActiveIndex(index);
-      onMetalChange?.(index, metals[index]);
-    };
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const currentMetal = searchParams.get('Metal') || '';
 
     return (
       <div>
@@ -60,21 +54,28 @@ export const MetalOptions: React.FC<{
         </div>
 
         <div className="flex items-center gap-[10px] pt-[5px]">
-          {metals.map((m, i) => (
-            <button
-              key={`${m.label}-${i}`}
-              onClick={() => handleMetalClick(i)}
-              className="cursor-pointer"
-            >
-              <Badge active={i === activeIndex} gradientColor={m.gradientColor}>
-                {m.label}
-              </Badge>
-            </button>
-          ))}
+          {metals.map((m, i) => {
+            const isActive = m.value === currentMetal || (i === 0 && !currentMetal);
+
+            // Create new search params with the selected metal
+            const newSearchParams = new URLSearchParams(location.search);
+            newSearchParams.set('Metal', m.value);
+
+            return (
+              <Link
+                key={`${m.label}-${i}`}
+                to={`${location.pathname}?${newSearchParams.toString()}`}
+                preventScrollReset
+                replace
+                className="cursor-pointer"
+              >
+                <Badge active={isActive} gradientColor={m.gradientColor}>
+                  {m.label}
+                </Badge>
+              </Link>
+            );
+          })}
         </div>
       </div>
     );
   };
-
-
-

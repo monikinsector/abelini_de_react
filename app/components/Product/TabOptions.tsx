@@ -1,72 +1,68 @@
-import {Image} from '@shopify/hydrogen';
-import {useState} from 'react';
+import { Link, useLocation } from "react-router";
 
-export type TabOption = {id: string; label: string; icon?: string};
+export type TabOption = {
+  id: string;
+  label: string;
+  value: string; // The actual option value
+  icon?: string;
+};
 
 export const TabOptions: React.FC<{
   options: TabOption[];
-  initialSelected?: number;
-  onChange?: (option: TabOption) => void;
+  optionName: string; // e.g., "Stone type" or "Shape"
   columns?: number;
   className?: string;
   labelClassName?: string;
 }> = ({
   options,
-  initialSelected = 0,
-  onChange,
+  optionName,
   columns = 4,
   className = '',
   labelClassName = '',
 }) => {
-  const [selected, setSelected] = useState<number>(initialSelected);
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const currentValue = searchParams.get(optionName) || '';
 
-  const handle = (idx: number) => {
-    setSelected(idx);
-    onChange?.(options[idx]);
+    return (
+      <div
+        className={`flex gap-1 overflow-x-auto md:flex-wrap md:overflow-visible ${className} p-[1px] no-scrollbar`}
+        style={{
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+        }}
+      >
+        {options.map((option) => {
+          const isActive = option.value === currentValue || (options[0].value === option.value && !currentValue);
+
+          // Create new search params with the selected option
+          const newSearchParams = new URLSearchParams(location.search);
+          newSearchParams.set(optionName, option.value);
+
+          return (
+            <Link
+              key={option.id}
+              to={`${location.pathname}?${newSearchParams.toString()}`}
+              preventScrollReset
+              replace
+              className={`flex-shrink-0 max-w-[100px] flex flex-col items-center px-[15px] py-[8px] rounded-[12px] border text-[#111] text-[12px] leading-[14px] transition-all ${isActive
+                  ? 'ring-1 ring-[#ef9000] border-[#ef9000] bg-[#f8f4ef] cursor-pointer'
+                  : 'border bg-white border-[#b7b7b7] hover:bg-[#f8f4ef] cursor-pointer hover:ring-[#ef9000]'
+                }`}
+            >
+              {option.icon && (
+                <img
+                  src={option.icon}
+                  alt={option.label}
+                  className="w-8 h-8 mb-1"
+                />
+              )}
+              <div className={`text-center ${labelClassName}`}>
+                {option.label}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    );
   };
-
-  // use flex-wrap on desktop, overflow-x-auto on mobile for horizontal scroll
-  return (
-    <div
-      className={`flex gap-1 overflow-x-auto md:flex-wrap md:overflow-visible ${className} p-[1px]`}
-      style={{
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none',
-      }}
-    >
-      {options.map((opt, idx) => (
-        <button
-          key={opt.id}
-          onClick={() => handle(idx)}
-          className={`flex-shrink-0 max-w-[100px]
-flex flex-col items-center
-px-[15px] py-[8px]
-rounded-[12px]
-border  text-[#111]
-text-[12px]  leading-[14px]
-bg-white${
-            idx === selected
-              ? 'ring-1 ring-[#ef9000] border-[#ef9000] bg-[#f8f4ef] cursor-pointer'
-              : 'border bg-white border-[#b7b7b7] hover:bg-[#f8f4ef]  cursor-pointer hover:ring-[#ef9000]'
-          }`}
-        >
-          {opt.icon && (
-            <Image
-              src={opt.icon}
-              alt={opt.label}
-              height={30}
-              width={30}
-              className=""
-            />
-          )}
-          <div className={labelClassName}>{opt.label}</div>
-        </button>
-      ))}
-      <style>{`
-        div::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-    </div>
-  );
-};
