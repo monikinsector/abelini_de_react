@@ -180,9 +180,6 @@ export default function ProductDetail() {
   // Extract metafields for easier access
   const metafields = extractMetafields(product.metafields);
 
-  // Generate breadcrumbs from product data
-  const breadcrumbs = generateBreadcrumbs(product, metafields);
-
   // Logic to get dynamic specs
   const getSelectedOption = (name: string) =>
     selectedVariant?.selectedOptions?.find((o: any) => o.name === name)?.value || '';
@@ -212,8 +209,20 @@ export default function ProductDetail() {
   // Extract earring type (if applicable)
   const earringType = getTagValue(['Stud', 'Hoop', 'Drop', 'Cluster']);
 
-  // Get category
-  const category = product.productType || 'Engagement Rings';
+  // Get category from metafield or product type
+  let category = product.productType || 'Engagement Rings';
+  if (metafields.product_category_name) {
+    try {
+      const parsed = JSON.parse(metafields.product_category_name);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        category = parsed[0];
+      } else if (typeof parsed === 'string') {
+        category = parsed;
+      }
+    } catch (e) {
+      category = metafields.product_category_name;
+    }
+  }
 
   // Build dynamic title in the format: [Setting Type] [Shape] [Metal] [Stone Type] [Unique Word] [Style] [Earring Type] [Category]
   const dynamicTitle = buildProductTitle({
@@ -239,6 +248,9 @@ export default function ProductDetail() {
     category,
     finalTitle: dynamicTitle,
   });
+
+  // Generate breadcrumbs using dynamic components
+  const breadcrumbs = generateBreadcrumbs(category, dynamicTitle || product.title);
 
   const productOptionGroups = product.options
     ?.filter((opt: any) => ['Setting Style', 'Band Style', 'Shank Width'].includes(opt.name))
@@ -565,21 +577,14 @@ function buildProductTitle(params: {
 /**
  * Helper function to generate breadcrumbs from product data
  */
-function generateBreadcrumbs(product: any, metafields: Record<string, any>) {
-  // Try to get breadcrumbs from metafield first
-  if (metafields.breadcrumb) {
-    try {
-      return JSON.parse(metafields.breadcrumb);
-    } catch (e) {
-      console.error('Failed to parse breadcrumb metafield', e);
-    }
-  }
-
-  // Fallback to default breadcrumbs
+function generateBreadcrumbs(category: string, title: string) {
   return [
     { label: 'Home', href: '/' },
-    { label: product.productType || 'Products', href: '/products' },
-    { label: product.title },
+    {
+      label: category,
+      href: `/${category.toLowerCase().replace(/\s+/g, '-')}`,
+    },
+    { label: title },
   ];
 }
 
@@ -724,6 +729,7 @@ const PRODUCT_FRAGMENT = `#graphql
         { namespace: "custom", key: "option_json" }
         { namespace: "custom", key: "minimum_price_json" }
         { namespace: "custom", key: "breadcrumb" }
+        { namespace: "custom", key: "product_category_name" }
       ]
     ) {
       id
