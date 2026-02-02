@@ -20,6 +20,7 @@ import {PageLayout} from './components/PageLayout';
  * Zendesk Script for live chat
  */
 import {ZendeskScript} from './components/Common/ZendeskScript';
+import { Script } from '@shopify/hydrogen';
 
 export type RootLoader = typeof loader;
 
@@ -88,11 +89,12 @@ export async function loader(args: Route.LoaderArgs) {
   const {storefront, env} = args.context;
 
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
-  const market = marketData.localization.market;
+  const market = marketData?.localization?.market ?? null;
+  const marketMetafields = (market?.metafields ?? []).filter(
+    (m) => m != null
+  );
   const metafields: Record<string, string | null> = Object.fromEntries(
-    market.metafields
-      .filter((m) => m !== null && m !== undefined)
-      .map((m) => [m!.key, m!.value])
+    marketMetafields.map((m) => [m!.key, m!.value])
   );
   const heroBannerId = (JSON.parse(metafields.home_banner || '[]') as string[])[0] as string | undefined;
   let heroBanner: Record<string, any> = {};
@@ -111,10 +113,11 @@ export async function loader(args: Route.LoaderArgs) {
     }
   }
 
-  // Transform metafields to match PageLayout expected structure
+  // Transform metafields to match PageLayout expected structure (guard against null)
+  const safeMetafields = metafields ?? {};
   const transformedMetafields: { metafields: { [key: string]: string } } = {
     metafields: Object.fromEntries(
-      Object.entries(metafields).map(([key, value]) => [key, value ?? ''])
+      Object.entries(safeMetafields).map(([key, value]) => [key, value ?? ''])
     )
   };
 
@@ -140,6 +143,9 @@ export async function loader(args: Route.LoaderArgs) {
       country: args.context.storefront.i18n.country,
       language: args.context.storefront.i18n.language,
     },
+    publicVars: {
+      GTM_ID: env?.PUBLIC_GTM_ID ?? "",
+    }
   };
 }
 
@@ -193,6 +199,10 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+
+  const data = useRouteLoaderData<RootLoader>('root');
+  const GTM_ID = data?.publicVars?.GTM_ID;
+
   return (
     <html lang="en">
       <head>
@@ -204,8 +214,46 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="stylesheet" href={appStyles}></link> */}
         <Meta />
         <Links />
+        
+        {/* Initialize dataLayer */}
+        <Script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+            `,
+          }}
+        />
+
+        {/* GTM container */}
+        <Script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(w,d,s,l,i){
+                w[l]=w[l]||[];
+                w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0],
+                    j=d.createElement(s),
+                    dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');
+            `,
+          }}
+        />
       </head>
       <body>
+        <noscript>
+          <iframe
+            title='GTM-Analytics'
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
         <div>
         </div>
         {children}

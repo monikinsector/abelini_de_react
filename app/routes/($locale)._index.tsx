@@ -46,19 +46,21 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const url = new URL(request.url);
   const canonicalUrl = `${url.origin}${url.pathname}`;
   const swaggerEnv: SwaggerEnv = {
-    SWAGGER_API_URL: context?.env?.SWAGGER_API_URL,
-    SWAGGER_API_AUTH: context?.env?.SWAGGER_API_AUTH,
+    SWAGGER_API_URL: context?.env?.SWAGGER_API_URL ?? '',
+    SWAGGER_API_AUTH: context?.env?.SWAGGER_API_AUTH ?? '',
   };
   const reviewsData = await fetchGoogleReviews(swaggerEnv);
   const {storefront} = context;
   
-  // Fetch market metafields to get hero banner ID
+  // Fetch market metafields to get hero banner ID (market can be null in Oxygen production)
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
-  const market = marketData.localization.market;
+  const market = marketData?.localization?.market ?? null;
+  const marketMetafields = (market?.metafields ?? []).filter(
+    (m: { key: string; value: string | null } | null | undefined): m is { key: string; value: string | null } =>
+      m != null
+  );
   const metafields: Record<string, string | null> = Object.fromEntries(
-    (market.metafields || [])
-      .filter((m: { key: string; value: string | null } | null | undefined): m is { key: string; value: string | null } => m !== null && m !== undefined)
-      .map((m: { key: string; value: string | null }) => [m.key, m.value])
+    marketMetafields.map((m) => [m!.key, m!.value])
   );
   
   const heroBannerId = (JSON.parse(metafields.home_banner || '[]') as string[])[0] as string | undefined;
@@ -69,12 +71,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
       variables: { id: heroBannerId },
     });
     
-    if (res?.metaobject?.fields) {
-      // Transform fields array into key-value object
+    const fields = res?.metaobject?.fields;
+    if (Array.isArray(fields) && fields.length > 0) {
+      // Transform fields array into key-value object (guard against null/undefined)
       heroBannerMetaobject = Object.fromEntries(
-        res.metaobject.fields.map((field: any) => [
+        fields.map((field: { key: string; value?: string | null; reference?: { image?: unknown } | null } & Record<string, unknown>) => [
           field.key,
-          field.reference?.image ?? field.value
+          field.reference?.image ?? field.value ?? null
         ])
       );
     }
@@ -97,7 +100,7 @@ export default function Homepage() {
   
   return (
     <>
-    <HeroBanner data={heroBannerMetaobject} />
+    {heroBannerMetaobject ? <HeroBanner data={heroBannerMetaobject} /> : null}
     <CategorySection />
     <Review />
     <SpotlightSection />
