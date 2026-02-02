@@ -43,6 +43,14 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
       <div
         className="absolute inset-0"
         onClick={onClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            onClose();
+          }
+        }}
+        role="button"
+        tabIndex={-1}
+        aria-label="Close modal overlay"
       />
 
       {/* Modal content */}
