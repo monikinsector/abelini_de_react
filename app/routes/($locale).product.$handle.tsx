@@ -605,7 +605,7 @@ export function formatSku(sku: string | undefined | null) {
 
 // GraphQL Fragments
 const PRODUCT_VARIANT_FRAGMENT = `#graphql
-  fragment ProductVariant on ProductVariant {
+  fragment ProductVariantDetail on ProductVariant {
     availableForSale
     compareAtPrice {
       amount
@@ -642,7 +642,7 @@ const PRODUCT_VARIANT_FRAGMENT = `#graphql
 `;
 
 const PRODUCT_FRAGMENT = `#graphql
-  fragment Product on Product {
+  fragment ProductDetail on Product {
     id
     title
     vendor
@@ -663,7 +663,7 @@ const PRODUCT_FRAGMENT = `#graphql
       optionValues {
         name
         firstSelectableVariant {
-          ...ProductVariant
+          ...ProductVariantDetail
         }
         swatch {
           color
@@ -681,11 +681,11 @@ const PRODUCT_FRAGMENT = `#graphql
       ignoreUnknownOptions: true
       caseInsensitiveMatch: true
     ) {
-      ...ProductVariant
+      ...ProductVariantDetail
     }
     
     adjacentVariants(selectedOptions: $selectedOptions) {
-      ...ProductVariant
+      ...ProductVariantDetail
     }
     
     featuredImage {
@@ -708,7 +708,7 @@ const PRODUCT_FRAGMENT = `#graphql
     
     variants(first: 50) {
       nodes {
-        ...ProductVariant
+        ...ProductVariantDetail
       }
     }
     
@@ -748,14 +748,14 @@ const PRODUCT_FRAGMENT = `#graphql
 `;
 
 const PRODUCT_QUERY = `#graphql
-  query Product(
+  query ProductDetail(
     $country: CountryCode
     $id: ID!
     $language: LanguageCode
     $selectedOptions: [SelectedOptionInput!]!
   ) @inContext(country: $country, language: $language) {
     product(id: $id) {
-      ...Product
+      ...ProductDetail
     }
   }
   ${PRODUCT_FRAGMENT}
