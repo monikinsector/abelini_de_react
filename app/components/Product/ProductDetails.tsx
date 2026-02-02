@@ -24,7 +24,10 @@ export type ProductDetailsProps = {
   salePrice?: string;
   productOptions?: MappedProductOptions[];
   productOptionGroups?: OptionGroup[];
+  selectedOptions?: Record<string, string>;
+  onOptionChange?: (name: string, value: string) => void;
 };
+
 
 const IconButtons = () => {
   return <div className='flex items-center gap-2'>
@@ -223,7 +226,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   salePrice,
   productOptions,
   productOptionGroups,
+  selectedOptions,
+  onOptionChange,
 }) => {
+
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   return (
@@ -343,21 +349,25 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   ? 'linear-gradient(to bottom, #e3b591 0, #c99d81 100%)'
                   : 'linear-gradient(to bottom, #c7c7c7 0, #9e9e9e 99%, #9e9e9e 100%)',
           }))}
-          label={(() => {
-            const metalOption = productOptions?.find((o) => o.name === 'Metal');
-            const searchParams = new URLSearchParams(location.search);
-            const selectedMetal = searchParams.get('Metal');
-            return selectedMetal || metalOption?.optionValues?.[0]?.name || '';
-          })()}
+          label={selectedOptions?.['Metal'] || ''}
+          onSelect={(value) => onOptionChange?.('Metal', value)}
         />
+
         <RingSizeSelector />
       </div>
 
       {/* Setting / Band / Shank choices */}
 
-      <ProductOptions groups={productOptionGroups} />
+      <ProductOptions
+        groups={productOptionGroups}
+        selectedOptions={selectedOptions}
+        onSelect={(name, value) => onOptionChange?.(name, value)}
+      />
+
 
       <CustomizationPanel
+        selectedOptions={selectedOptions}
+        onOptionChange={onOptionChange}
         stoneTypeOptions={productOptions?.find((o) => o.name === 'Stone type')?.optionValues.map((v) => ({
           id: v.name.toLowerCase().replace(/\s+/g, '-'),
           label: v.name,
@@ -371,6 +381,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           icon: '/assets/images/icons/rnd.svg',
         }))}
       />
+
 
       <div className='flex flex-col gap-2 justify-center items-center m-2'>
         {/* Desktop Add to cart and Wishlist */}

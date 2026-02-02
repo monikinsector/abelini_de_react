@@ -116,13 +116,16 @@ export default function SideAccordionSelector({
   shapeOptions = SHAPE_OPTIONS,
   initialCarat = 1,
   selectedOptions = {},
+  onOptionChange,
 }: {
   metalOptions?: OptionItem[];
   stoneOptions?: OptionItem[];
   shapeOptions?: OptionItem[];
   initialCarat?: number;
   selectedOptions?: Record<string, string>;
+  onOptionChange?: (name: string, value: string) => void;
 }) {
+
   const [activeTab, setActiveTab] = useState<TabKey>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -235,8 +238,10 @@ export default function SideAccordionSelector({
               onSelect={(o) => {
                 setMetal(o);
                 setActiveTab(null);
+                onOptionChange?.('Metal', o.value);
               }}
             />
+
           )}
           {activeTab === 'stone' && (
             <OptionGrid
@@ -245,8 +250,10 @@ export default function SideAccordionSelector({
               onSelect={(o) => {
                 setStone(o);
                 setActiveTab(null);
+                onOptionChange?.('Stone type', o.value);
               }}
             />
+
           )}
           {activeTab === 'shape' && (
             <OptionGrid
@@ -255,8 +262,10 @@ export default function SideAccordionSelector({
               onSelect={(o) => {
                 setShape(o);
                 setActiveTab(null);
+                onOptionChange?.('Shape', o.value);
               }}
             />
+
           )}
           {activeTab === 'carat' && <CaratOption value={carat} onChange={setCarat} />}
         </div>

@@ -39,14 +39,12 @@ const Badge: React.FC<{
 export const MetalOptions: React.FC<{
   metals?: MetalOption[];
   label?: string;
+  onSelect?: (value: string) => void;
 }> = ({
   metals = [],
   label = '',
+  onSelect,
 }) => {
-    const location = useLocation();
-    const searchParams = new URLSearchParams(location.search);
-    const currentMetal = searchParams.get('Metal') || '';
-
     return (
       <div>
         <div className="text-sm text-black mb-2 leading-4">
@@ -55,27 +53,23 @@ export const MetalOptions: React.FC<{
 
         <div className="flex items-center gap-[10px] pt-[5px]">
           {metals.map((m, i) => {
-            const isActive = m.value === currentMetal || (i === 0 && !currentMetal);
-
-            // Create new search params with the selected metal
-            const newSearchParams = new URLSearchParams(location.search);
-            newSearchParams.set('Metal', m.value);
+            const isActive = m.value === label;
 
             return (
-              <Link
+              <button
                 key={`${m.label}-${i}`}
-                to={`${location.pathname}?${newSearchParams.toString()}`}
-                preventScrollReset
-                replace
-                className="cursor-pointer"
+                type="button"
+                onClick={() => onSelect?.(m.value)}
+                className="cursor-pointer bg-transparent border-none p-0 focus:outline-none"
               >
                 <Badge active={isActive} gradientColor={m.gradientColor}>
                   {m.label}
                 </Badge>
-              </Link>
+              </button>
             );
           })}
         </div>
       </div>
     );
   };
+

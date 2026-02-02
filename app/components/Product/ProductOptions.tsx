@@ -22,25 +22,15 @@ export type OptionGroup = {
 
 type Props = {
   groups?: OptionGroup[];
-  onChange?: (selection: Record<string, string>) => void;
+  selectedOptions?: Record<string, string>;
+  onSelect?: (name: string, value: string) => void;
 };
 
-const ProductOptions = ({ groups = [], onChange }: Props) => {
-  const [selected, setSelected] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    groups.forEach((g) => {
-      initial[g.key] = g.options[0]?.id || '';
-    });
-    return initial;
-  });
-
-  const select = (groupKey: string, id: string) => {
-    setSelected((prev) => {
-      const next = { ...prev, [groupKey]: id };
-      setTimeout(() => onChange?.(next), 0);
-      return next;
-    });
+const ProductOptions = ({ groups = [], selectedOptions = {}, onSelect }: Props) => {
+  const select = (groupName: string, value: string) => {
+    onSelect?.(groupName, value);
   };
+
 
   return (
     <div className="flex flex-nowrap m-0 vertical-scroll-mobile my-4">
@@ -81,12 +71,13 @@ const ProductOptions = ({ groups = [], onChange }: Props) => {
                     <button
                       type="button"
                       title={opt.title}
-                      onClick={() => select(group.key, opt.id)}
-                      className={`rounded-full option_square text-center flex items-center justify-center transition-transform duration-150 focus:outline-none ${selected[group.key] === opt.id
+                      onClick={() => select(group.label, opt.id)}
+                      className={`rounded-full option_square text-center flex items-center justify-center transition-transform duration-150 focus:outline-none ${selectedOptions[group.label] === opt.id
                         ? 'ring-1 ring-[#ef9000] bg-[#f8f4ef] cursor-pointer scale-105'
                         : ''
                         }`}
                     >
+
                       <Image
                         src={opt.img}
                         alt={opt.title}
@@ -107,10 +98,11 @@ const ProductOptions = ({ groups = [], onChange }: Props) => {
                 type="hidden"
                 name={group.name}
                 value={
-                  group.options.find((s) => s.id === selected[group.key])
+                  group.options.find((s) => s.id === selectedOptions[group.label])
                     ?.inputValue ?? ''
                 }
               />
+
             </div>
           )
         })}

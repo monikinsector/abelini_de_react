@@ -10,20 +10,20 @@ export type TabOption = {
 export const TabOptions: React.FC<{
   options: TabOption[];
   optionName: string; // e.g., "Stone type" or "Shape"
+  selected?: string;
+  onSelect?: (value: string) => void;
   columns?: number;
   className?: string;
   labelClassName?: string;
 }> = ({
   options,
   optionName,
+  selected = '',
+  onSelect,
   columns = 4,
   className = '',
   labelClassName = '',
 }) => {
-    const location = useLocation();
-    const searchParams = new URLSearchParams(location.search);
-    const currentValue = searchParams.get(optionName) || '';
-
     return (
       <div
         className={`flex gap-1 overflow-x-auto md:flex-wrap md:overflow-visible ${className} p-[1px] no-scrollbar`}
@@ -33,21 +33,16 @@ export const TabOptions: React.FC<{
         }}
       >
         {options.map((option) => {
-          const isActive = option.value === currentValue || (options[0].value === option.value && !currentValue);
-
-          // Create new search params with the selected option
-          const newSearchParams = new URLSearchParams(location.search);
-          newSearchParams.set(optionName, option.value);
+          const isActive = option.value === selected;
 
           return (
-            <Link
+            <button
               key={option.id}
-              to={`${location.pathname}?${newSearchParams.toString()}`}
-              preventScrollReset
-              replace
-              className={`flex-shrink-0 max-w-[100px] flex flex-col items-center px-[15px] py-[8px] rounded-[12px] border text-[#111] text-[12px] leading-[14px] transition-all ${isActive
-                  ? 'ring-1 ring-[#ef9000] border-[#ef9000] bg-[#f8f4ef] cursor-pointer'
-                  : 'border bg-white border-[#b7b7b7] hover:bg-[#f8f4ef] cursor-pointer hover:ring-[#ef9000]'
+              type="button"
+              onClick={() => onSelect?.(option.value)}
+              className={`flex-shrink-0 max-w-[100px] flex flex-col items-center px-[15px] py-[8px] rounded-[12px] border text-[#111] text-[12px] leading-[14px] transition-all focus:outline-none ${isActive
+                ? 'ring-1 ring-[#ef9000] border-[#ef9000] bg-[#f8f4ef] cursor-pointer'
+                : 'border bg-white border-[#b7b7b7] hover:bg-[#f8f4ef] cursor-pointer hover:ring-[#ef9000]'
                 }`}
             >
               {option.icon && (
@@ -60,9 +55,10 @@ export const TabOptions: React.FC<{
               <div className={`text-center ${labelClassName}`}>
                 {option.label}
               </div>
-            </Link>
+            </button>
           );
         })}
       </div>
     );
   };
+

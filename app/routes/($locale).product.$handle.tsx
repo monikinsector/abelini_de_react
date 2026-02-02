@@ -12,6 +12,9 @@ import Breadcrumb from '~/components/Common/Breadcrumb';
 import UspIcons from '~/components/Homepage/UspIcons';
 import ProductGallery from '~/components/Product/ProductGallery';
 import ProductSpecs from '~/components/Product/ProductSpecs';
+import { useState, useMemo, useEffect } from 'react';
+import { useLocation } from 'react-router';
+
 import TopStickBar from '~/components/Common/TopStickBar';
 import ImageTab from '~/components/Product/ImageTab';
 import ProductImagesMobile from '~/components/Product/ProductImageMobile';
@@ -159,21 +162,61 @@ export default function ProductDetail() {
   const { product } = useLoaderData<typeof loader>();
 
   console.log("product", product);
-  // Optimistically selects a variant with given available variant information
-  const selectedVariant = useOptimisticVariant(
-    product.selectedOrFirstAvailableVariant,
-    getAdjacentAndFirstAvailableVariants(product),
-  );
 
-  // Sets the search param to the selected variant without navigation
-  // only when no search params are set in the url
-  useSelectedOptionInUrlParam(selectedVariant?.selectedOptions);
+  const location = useLocation();
+
+  // Initialize selected options from URL search params or first variant
+  const [selectedOptions, setSelectedOptions] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const initial: Record<string, string> = {};
+
+    // Get options from the first available variant
+    const defaultOptions = product.selectedOrFirstAvailableVariant?.selectedOptions || [];
+
+    // Also consider product defaults for non-variant options if any
+    product.options?.forEach((opt: any) => {
+      const urlValue = params.get(opt.name);
+      if (urlValue) {
+        initial[opt.name] = urlValue;
+      } else {
+        const defaultVal = defaultOptions.find((o: any) => o.name === opt.name)?.value;
+        if (defaultVal) {
+          initial[opt.name] = defaultVal;
+        } else if (opt.optionValues?.length > 0) {
+          initial[opt.name] = opt.optionValues[0].name;
+        }
+      }
+    });
+
+    return initial;
+  });
+
+  // Find the variant matching the current selected options
+  const selectedVariant = useMemo(() => {
+    if (!product.variants?.nodes) return product.selectedOrFirstAvailableVariant;
+
+    const variant = product.variants.nodes.find((v: any) => {
+      return v.selectedOptions.every((opt: any) => {
+        const selectedValue = selectedOptions[opt.name];
+        return selectedValue && selectedValue.toLowerCase() === opt.value.toLowerCase();
+      });
+    });
+
+    return variant || product.selectedOrFirstAvailableVariant;
+  }, [product.variants?.nodes, selectedOptions, product.selectedOrFirstAvailableVariant]);
+
+
+  // Handle option change (internal state only, no URL update as requested)
+  const handleOptionChange = (name: string, value: string) => {
+    setSelectedOptions((prev) => ({ ...prev, [name]: value }));
+  };
 
   // Get the product options array
   const productOptions = getProductOptions({
     ...product,
     selectedOrFirstAvailableVariant: selectedVariant,
   });
+
 
   const formattedSku = formatSku(selectedVariant?.sku);
 
@@ -182,7 +225,9 @@ export default function ProductDetail() {
 
   // Logic to get dynamic specs
   const getSelectedOption = (name: string) =>
+    selectedOptions[name] ||
     selectedVariant?.selectedOptions?.find((o: any) => o.name === name)?.value || '';
+
 
   const getTagValue = (options: string[]) =>
     product.tags?.find((tag: string) => options.includes(tag)) || '';
@@ -259,16 +304,17 @@ export default function ProductDetail() {
       label: opt.name,
       name: `option[${opt.id}]`,
       options: opt.optionValues.map((val: any) => ({
-        id: val.id,
+        id: val.name, // Use name as ID for easier matching
         title: val.name,
         img: val.swatch?.image?.previewImage?.url || '/assets/images/icons/setpln_ww.svg',
-        inputValue: val.id,
+        inputValue: val.name,
       })),
       info: opt.name === 'Shank Width' ? {
         href: 'https://www.abelini.com/index.php?route=information/information|popUp&name=shank_width_popup',
         text: 'How to Choose?',
       } : undefined,
     }));
+
 
   const productSpecs = [
     { key: 'style', label: 'Style', value: product.vendor || 'Abelini' },
@@ -320,7 +366,11 @@ export default function ProductDetail() {
             />
             <ProductImagesMobile />
             <ImageTab />
-            <MobileOptionAccordion />
+            <MobileOptionAccordion
+              selectedOptions={selectedOptions}
+              onOptionChange={handleOptionChange}
+            />
+
 
             <div className="flex-1">
               <ProductDetails
@@ -333,6 +383,8 @@ export default function ProductDetail() {
                 salePrice={salePrice}
                 productOptions={productOptions}
                 productOptionGroups={productOptionGroups}
+                selectedOptions={selectedOptions}
+                onOptionChange={handleOptionChange}
               />
             </div>
           </div>
@@ -706,11 +758,12 @@ const PRODUCT_FRAGMENT = `#graphql
       }
     }
     
-    variants(first: 50) {
+    variants(first: 250) {
       nodes {
         ...ProductVariantDetail
       }
     }
+
     
     priceRange {
       minVariantPrice {

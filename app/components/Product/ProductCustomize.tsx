@@ -6,9 +6,12 @@ import DiamondSearch from './DiamondSearch';
 
 export const CustomizationPanel: React.FC<{
   initialTab?: 'custom' | 'specific';
+  selectedOptions?: Record<string, string>;
+  onOptionChange?: (name: string, value: string) => void;
   stoneTypeOptions?: { id: string; label: string; icon: string; value: string }[];
   shapeOptions?: { id: string; label: string; icon: string; value: string }[];
-}> = ({ initialTab = 'custom', stoneTypeOptions, shapeOptions }) => {
+}> = ({ initialTab = 'custom', selectedOptions, onOptionChange, stoneTypeOptions, shapeOptions }) => {
+
   const [tab, setTab] = useState<'custom' | 'specific'>(initialTab);
 
   return (
@@ -43,7 +46,10 @@ export const CustomizationPanel: React.FC<{
               columns={4}
               options={stoneTypeOptions}
               optionName="Stone type"
+              selected={selectedOptions?.['Stone type']}
+              onSelect={(val) => onOptionChange?.('Stone type', val)}
             />
+
           )}
         </div>
 
@@ -60,7 +66,10 @@ export const CustomizationPanel: React.FC<{
               columns={5}
               options={shapeOptions}
               optionName="Shape"
+              selected={selectedOptions?.['Shape']}
+              onSelect={(val) => onOptionChange?.('Shape', val)}
             />
+
           )}
         </div>
 
@@ -109,7 +118,10 @@ export const CustomizationPanel: React.FC<{
               { id: 'i1', label: 'I1', value: 'I1' },
             ]}
             optionName="Clarity"
+            selected={selectedOptions?.['Clarity']}
+            onSelect={(val) => onOptionChange?.('Clarity', val)}
           />
+
         </div>
 
         <div>
@@ -132,7 +144,10 @@ export const CustomizationPanel: React.FC<{
               { id: 'I', label: 'I', value: 'I' },
             ]}
             optionName="Colour"
+            selected={selectedOptions?.['Colour']}
+            onSelect={(val) => onOptionChange?.('Colour', val)}
           />
+
         </div>
 
         <div>
@@ -152,7 +167,10 @@ export const CustomizationPanel: React.FC<{
               { id: 'good', label: 'Good', value: 'Good' },
             ]}
             optionName="Cut"
+            selected={selectedOptions?.['Cut']}
+            onSelect={(val) => onOptionChange?.('Cut', val)}
           />
+
         </div>
 
         <div>
@@ -167,7 +185,10 @@ export const CustomizationPanel: React.FC<{
             labelClassName="text-sm!"
             options={[{ id: 'abelini', label: 'ABELINI', value: 'ABELINI' }]}
             optionName="Certificate"
+            selected={selectedOptions?.['Certificate']}
+            onSelect={(val) => onOptionChange?.('Certificate', val)}
           />
+
         </div>
 
         <div>
@@ -181,7 +202,10 @@ export const CustomizationPanel: React.FC<{
             labelClassName="text-sm!"
             options={[{ id: 'addengraving', label: 'Add Engraving', value: 'Add Engraving' }]}
             optionName="Engraving"
+            selected={selectedOptions?.['Engraving']}
+            onSelect={(val) => onOptionChange?.('Engraving', val)}
           />
+
         </div>
 
 
