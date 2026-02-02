@@ -5,5 +5,5 @@ import type {Route} from './+types/($locale).account.$';
 export async function loader({context}: Route.LoaderArgs) {
   context.customerAccount.handleAuthStatus();
 
-  return redirect('/account');
+  // return redirect('/account');
 }

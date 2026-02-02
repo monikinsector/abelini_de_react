@@ -1,12 +1,17 @@
-import { useLoaderData } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import WishlistProductCard from "./ProductCard"
 import type { WishlistItem } from "./wishlist.data";
 
 function ProfileWishlist() {
-  const {wishlist} = useLoaderData<{wishlist: WishlistItem[]}>();
+  const {wishlist, isLoggedIn} = useLoaderData<{wishlist: WishlistItem[], isLoggedIn: boolean}>();
 
   return (
     <section className="py-8">
+        {!isLoggedIn && (
+          <div className="flex justify-center mb-4">
+            <Link to="/account/login?return_to=/checkout/wishlist" className="btn-white !px-15 uppercase !text-sm">Login to save wishlist</Link>
+          </div>
+        )}
         <div className="container mx-auto grid md:grid-cols-2 grid-cols-1 gap-3 ">
           {wishlist.length > 0 ? (
             wishlist.map((product) => {

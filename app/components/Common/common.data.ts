@@ -43,7 +43,7 @@ export const topbarIconContent = {
     },
     "Cart": {
         id: 6,
-        name: "Cart (0)",
+        name: "Cart",
         icon: '/assets/images/icons/cart.svg',
         mobileIcon: '/assets/images/icons/cart.svg',
         href: '/cart',

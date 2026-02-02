@@ -6,7 +6,7 @@ interface BreadcrumbItem {
   href: string;
 }
 
-function ProfileBreadcrumbs({title, data}: {title?: string, data?: BreadcrumbItem[]}) {
+function ProfileBreadcrumbs({title, data}: Readonly<{title?: string, data?: BreadcrumbItem[]}>) {
   return (
     <section className="bg-[#f4f4f4] border-b border-b-gray-300 py-1">
         <div className={cn("flex container mx-auto items-center px-5", title ? "justify-between" : "justify-end")}>

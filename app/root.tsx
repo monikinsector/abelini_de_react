@@ -118,6 +118,12 @@ export async function loader(args: Route.LoaderArgs) {
     )
   };
 
+  const {cart} = args.context;
+  const cartQuantity = await cart.get();
+  const totalCartQuantity = cartQuantity?.totalQuantity ?? 0;
+
+  
+
 
   return {
     ...deferredData,
@@ -126,6 +132,7 @@ export async function loader(args: Route.LoaderArgs) {
     heroBanner,
     heroBannerId,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    totalCartQuantity: totalCartQuantity,
     // Zendesk Web Widget API key - accessed using bracket notation to handle optional env vars
     // @ts-expect-error - PUBLIC_ZENDESK_KEY may not be in the Env type definition
     zendeskKey: env['PUBLIC_ZENDESK_KEY'],
@@ -187,7 +194,6 @@ async function loadDeferredData({context}: Route.LoaderArgs) {
     });
     const isLoggedIn = await customerAccount.isLoggedIn();
     // const customer = await customerAccount.handleAuthStatus()
-    console.log("isLoggedIn", isLoggedIn);
   return {
     cart: cart.get(),
     isLoggedIn: isLoggedIn,

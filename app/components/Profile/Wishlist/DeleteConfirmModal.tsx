@@ -7,7 +7,7 @@ type DeleteConfirmModalProps = {
   id: string;
 };
 
-function DeleteConfirmModal({ isOpen, onClose, id }: DeleteConfirmModalProps) {
+function DeleteConfirmModal({ isOpen, onClose, id }: Readonly<DeleteConfirmModalProps>) {
   const fetcher = useFetcher();
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -59,6 +59,7 @@ function DeleteConfirmModal({ isOpen, onClose, id }: DeleteConfirmModalProps) {
           onClick={onClose}
           className="cursor-pointer absolute top-4 right-4 w-12 h-12 flex items-center justify-center bg-black rounded-full text-white hover:bg-gray-800 transition-colors"
           aria-label="Close modal"
+          disabled={fetcher.state === 'submitting'}
         >
           X
         </button>
@@ -85,6 +86,7 @@ function DeleteConfirmModal({ isOpen, onClose, id }: DeleteConfirmModalProps) {
             <button
               onClick={onClose}
               className="btn-black !py-2"
+              disabled={fetcher.state === 'submitting'}
             >
               NO
             </button>

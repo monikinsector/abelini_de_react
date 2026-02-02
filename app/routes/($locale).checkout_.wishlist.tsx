@@ -1,24 +1,30 @@
 import ProfileBreadcrumbs from "~/components/Profile/Common/Breadcrumbs"
 import ProfileWishlist from "~/components/Profile/Wishlist/Wishlist"
 import type { Route } from "../+types/root";
-import {CartProvider} from '@shopify/hydrogen-react';
 
 
 export async function loader({context}: Route.LoaderArgs) {
   const {customerAccount} = context;
+  const isLoggedIn = await customerAccount.isLoggedIn();
+
+  if(!isLoggedIn) {
+    return {
+      isLoggedIn: false,
+      wishlist: [],
+    }
+  }
   const wishlist = await customerAccount.query(
     CUSTOMER_ID_QUERY, {}
   )
 
-  // For the customer ID
-  // console.log("wishlist", wishlist.data.customer.id)
   if(wishlist.errors && wishlist.errors.length > 0){
     return {
       error: wishlist.errors[0].message
     }
   }
   return {
-    wishlist: JSON.parse(wishlist.data?.customer?.metafield?.value)
+    wishlist: JSON.parse(wishlist.data?.customer?.metafield?.value),
+    isLoggedIn: isLoggedIn,
   }
 }
 
@@ -29,7 +35,6 @@ export async function action({request, context}: Route.ActionArgs) {
     return { error: 'Method not allowed' };
   }
 
-  // const { id } = await request.json()
   const formData = await request.formData();
   const id = formData.get('id');
 
@@ -49,20 +54,12 @@ export async function action({request, context}: Route.ActionArgs) {
       value: JSON.stringify(updatedWishlist),
     }
   ];
-  const response = await context.customerAccount.mutate(
+  await context.customerAccount.mutate(
     METAFIELDS_SET_MUTATION,
     {
       variables: {metafields},
     }
   );
-
-
-  if(response.data.metafieldsSet.userErrors.length > 0){
-    response.data.metafieldsSet.userErrors.forEach((error: any) => {
-      console.log("error", error.message)
-    })
-  }
-  console.log("response", response.data.metafieldsSet)
 
   return {
     success: true
@@ -72,12 +69,10 @@ export async function action({request, context}: Route.ActionArgs) {
 
 function Wishlist() {
   return (
-    <CartProvider>
     <div>
       <ProfileBreadcrumbs data={[{label: 'Home', href: '/'}, {label: 'Account', href: '/account'}, {label: 'My Wish List', href: '/checkout/wishlist'}]}/>
       <ProfileWishlist />
     </div>
-    </CartProvider>
   )
 }
 

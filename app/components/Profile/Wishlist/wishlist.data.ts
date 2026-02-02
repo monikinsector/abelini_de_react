@@ -25,9 +25,7 @@ export const calculatePrice = async (priceParam: string) => {
         },
       })
       const raw = await price.json();
-
       return {success: true, data: raw};
-      console.log("result", raw)
     }catch(err){
       console.error("Error calculating price:", err)
       return {success: false, error: err};
