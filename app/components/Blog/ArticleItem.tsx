@@ -9,7 +9,7 @@ import type {ArticleItemFragment} from 'storefrontapi.generated';
 
 function stripHtml(html) {
   if (!html) return ''; // handle null/undefined
-  return html.replace(/<[^>]+>/g, '');
+  return html;
 }
 
 export function ArticleItem({
