@@ -1,7 +1,7 @@
 import ProfileBreadcrumbs from "~/components/Profile/Common/Breadcrumbs"
 import ProfileWishlist from "~/components/Profile/Wishlist/Wishlist"
 import type { Route } from "../+types/root";
-
+import type { WishlistItem } from "~/components/Profile/Wishlist/wishlist.data";
 
 export async function loader({context}: Route.LoaderArgs) {
   const {customerAccount} = context;
@@ -28,13 +28,8 @@ export async function loader({context}: Route.LoaderArgs) {
   }
 }
 
-export async function action({request, context}: Route.ActionArgs) {
+const handleDelete = async ({request, context}: Route.ActionArgs) => {
   const {customerAccount} = context;
-
-  if (request.method !== 'DELETE') {
-    return { error: 'Method not allowed' };
-  }
-
   const formData = await request.formData();
   const id = formData.get('id');
 
@@ -61,8 +56,69 @@ export async function action({request, context}: Route.ActionArgs) {
     }
   );
 
-  return {
+  return new Response(JSON.stringify({
     success: true
+  }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+}
+
+const handleAdd = async ({request, context}: Route.ActionArgs) => {
+  try {
+    const {customerAccount} = context;
+    const data = await request.json();
+
+    const wishlist = await customerAccount.query(
+      CUSTOMER_ID_QUERY, {}
+    )
+    const parsedWishlist = JSON.parse(wishlist.data?.customer?.metafield?.value);
+    const parsedData = JSON.parse(data as string);
+
+    const updatedWishlist = Array.from(
+      new Map(
+        [...parsedWishlist as WishlistItem[], ...parsedData as WishlistItem[]].map(item => [item.variant_id, item])
+      ).values()
+    );
+    
+    const metafields = [
+      {
+        namespace: 'custom',
+        key: 'wishlist',
+        ownerId: wishlist.data?.customer.id,
+        type: 'multi_line_text_field',
+        value: JSON.stringify(updatedWishlist),
+      }
+    ];
+    await context.customerAccount.mutate(
+      METAFIELDS_SET_MUTATION,
+      {
+        variables: {metafields},
+      }
+    );
+
+    return {
+      success: true
+    }
+  }catch(err){
+    console.error("Error parsing data:", err)
+    return {
+      success: false,
+    }
+  }
+}
+
+
+export async function action({request, context}: Route.ActionArgs) {
+  switch(request.method){
+    case 'DELETE':
+      return handleDelete({request, context} as Route.ActionArgs);
+    case 'POST':
+      return handleAdd({request, context} as Route.ActionArgs);
+    default:
+      return { error: 'Method not allowed', status: 405 };
   }
 
 }
