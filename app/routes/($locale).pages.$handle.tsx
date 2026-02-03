@@ -1,10 +1,10 @@
 import {useLoaderData} from 'react-router';
-import type {Route} from './+types/information.$handle';
+import type {Route} from './+types/($locale).pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {InformationContent} from '~/components/Information/InformationContent';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Abelini | ${data?.page.title ?? ''}`}];
+export const meta: Route.MetaFunction = ({data}: Route.MetaArgs) => {
+  return [{title: `Abelini | ${data?.page?.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

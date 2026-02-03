@@ -30,16 +30,12 @@ export function Footer({
   return (
     <Suspense>
       <Await resolve={footerPromise}>
-  {(footer) => {
-    if (!footer) return null;
-
-    return (
-      <footer className="footer">
-        <FooterMenu />
-      </footer>
-    );
-  }}
-</Await>
+        {(footer) => (
+          <footer className="footer">
+            <FooterMenu />
+          </footer>
+        )}
+      </Await>
     </Suspense>
   );
 }
