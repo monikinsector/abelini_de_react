@@ -22,6 +22,7 @@ import ReviewBox from '~/components/Product/ReviewBox';
 import RelatedMatchingProducts from '~/components/Product/RelatedMatchingProducts';
 import SeenOn from '~/components/Product/SeenOnSection';
 import MobileOptionAccordion from '~/components/Product/MobileOptionsAccordion';
+import { TrustpilotProductReviews } from '~/components/Product/ProductReview';
 import type { Route } from './+types/($locale).product.$handle';
 
 /**
@@ -477,7 +478,7 @@ export default function ProductDetail() {
             </div>
             <div className="w-full">
               <div className="h-[500px] overflow-auto rounded-md">
-                <iframe
+                {/* <iframe
                   title="Customer reviews powered by Trustpilot"
                   loading="lazy"
                   src={`https://widget.trustpilot.com/trustboxes/5717796816f630043868e2e8/index.html?templateId=5717796816f630043868e2e8&businessunitId=5982fc490000ff0005a809d7#locale=en-US&styleHeight=500px&styleWidth=100%25&theme=light&name=${encodeURIComponent(product.title)}&sku=${formattedSku}&textColor=%23191919&starColor=%2300b67a&fullwidth=false&noReviews=hide`}
@@ -489,6 +490,10 @@ export default function ProductDetail() {
                     display: 'block',
                     overflow: 'hidden',
                   }}
+                /> */}
+                <TrustpilotProductReviews
+                  productName="Solitaire Engagement Rings Platinum / Rose / White Gold Brilliant Cut Diamond"
+                  sku="RINE3170"
                 />
               </div>
             </div>
