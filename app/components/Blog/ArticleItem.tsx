@@ -7,6 +7,10 @@ import type {ArticleItemFragment} from 'storefrontapi.generated';
  * Displays individual article with image, title, and published date
  */
 
+function stripHtml(html) {
+  if (!html) return ''; // handle null/undefined
+  return html.replace(/<[^>]+>/g, '');
+}
 
 export function ArticleItem({
   article,
@@ -15,7 +19,7 @@ export function ArticleItem({
   article: ArticleItemFragment;
   loading?: HTMLImageElement['loading'];
 }>) {
-  const plainText = article.summary || '';
+  const plainText = stripHtml(article.summary || '');
   const imageUrl = article?.metafield?.reference?.image?.url || article.image?.url;
   const publishedDate = new Intl.DateTimeFormat('en-GB', {
     year: 'numeric',
