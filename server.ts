@@ -55,7 +55,7 @@ export default {
       return response;
     } catch (error) {
       console.error('[Hydrogen server error]', error);
-      return new Response('An unexpected error occurred', {status: 500});
+      return new Response('An unexpected error occurred testing', {status: 500});
     }
   },
 };
