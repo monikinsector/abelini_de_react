@@ -470,19 +470,23 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
     }
 
   }
+  // Guard against null/undefined to avoid "Cannot convert undefined or null to object"
+  const safeData = data != null && typeof data === 'object' ? data : {};
+  const dataKeys = Object.keys(safeData);
+
   return (
     <div className='w-full'>
       <div className={`w-full min-h-[50vh] px-8 py-4 grid border-t-1 border-t-gray-300 shadow-[0_0_30px_rgba(127,137,161,0.25)]`} style={{
         gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))`,
       }}>
-        {Object.keys(data).map((item, index) => {
+        {dataKeys.map((item, index) => {
           const columnNumber = +(item.split("-")[1]);
-          const colSpanValue = (lastColDoubleSpace && index == (Object.keys(data).length - 1)) ? 2 : columnNumber;
+          const colSpanValue = (lastColDoubleSpace && index === dataKeys.length - 1) ? 2 : columnNumber;
           return (
             <div key={`${item}`} className={`mt-2  col-span-${colSpanValue} pl-4`} style={{
               borderLeft: index >= leftBorderFromIndex ? "1px solid #dee2e6" : ""
             }}>
-              {data[item].map((d: HeaderItem, idx: number) => {
+              {(safeData[item] ?? []).map((d: HeaderItem, idx: number) => {
                 const { type, data } = d;
                 return returnAppropriateComponent(type, data);
               })}

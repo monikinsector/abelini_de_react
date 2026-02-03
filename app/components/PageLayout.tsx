@@ -50,26 +50,26 @@ export function PageLayout({
   header,
   publicStoreDomain,
 }: PageLayoutProps) {
+  // Guard against null/undefined from root loader (e.g. on Oxygen when data shape differs)
+  const safeMetafields = metafields ?? {};
+  const safeHeroBanner = heroBanner ?? {};
   const returnSpecificData = (type: object, key: string): string | {
     url: string;
     altText: string;
   } => {
-    return (type?.[key as keyof typeof type]) as string || "";
-  }
+    if (type == null || typeof type !== 'object') return '';
+    return (type[key as keyof typeof type] as string) ?? '';
+  };
   return (
     <Aside.Provider>
-      <SaleBar text={returnSpecificData(metafields, 'announcement_bar_text_desktop') as string} saleEndTime={returnSpecificData(heroBanner, 'sale_finish_time') as string} link={returnSpecificData(metafields, 'announcement_bar_link') as string}/>
+      <SaleBar text={returnSpecificData(safeMetafields, 'announcement_bar_text_desktop') as string} saleEndTime={returnSpecificData(safeHeroBanner, 'sale_finish_time') as string} link={returnSpecificData(safeMetafields, 'announcement_bar_link') as string}/>
 
-      <FeatureHeader trustpilotText={returnSpecificData(metafields, 'trustpilot_text') as string}/>
-      <Header globalPhone={returnSpecificData(metafields, 'global_phone') as string}/>
-      <MenuHeader globalPhone={returnSpecificData(metafields, 'global_phone') as string}/>
+      <FeatureHeader trustpilotText={returnSpecificData(safeMetafields, 'trustpilot_text') as string}/>
+      <Header globalPhone={returnSpecificData(safeMetafields, 'global_phone') as string}/>
+      <MenuHeader globalPhone={returnSpecificData(safeMetafields, 'global_phone') as string}/>
 
       <main>{children}</main>
-      <Footer
-        footer={footer}
-        header={header}
-        publicStoreDomain={publicStoreDomain}
-      />
+      <Footer footer={footer} />
     </Aside.Provider>
   );
 }
@@ -178,8 +178,8 @@ function MobileMenuAside({
   publicStoreDomain: PageLayoutProps['publicStoreDomain'];
 }) {
   return (
-    header.menu &&
-    header.shop.primaryDomain?.url && (
+    header?.menu &&
+    header?.shop?.primaryDomain?.url ? (
       <Aside type="mobile" heading="MENU">
         {/* <HeaderMenu
           menu={header.menu}
@@ -188,6 +188,5 @@ function MobileMenuAside({
           publicStoreDomain={publicStoreDomain}
         /> */}
       </Aside>
-    )
-  );
+    ) : null);
 }

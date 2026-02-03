@@ -90,9 +90,10 @@ export async function loader(args: Route.LoaderArgs) {
 
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
   const market = marketData?.localization?.market ?? null;
-  const marketMetafields = (market?.metafields ?? []).filter(
-    (m) => m != null
-  );
+  const rawMetafields = market?.metafields;
+  const marketMetafields = Array.isArray(rawMetafields)
+    ? rawMetafields.filter((m) => m != null)
+    : [];
   const metafields: Record<string, string | null> = Object.fromEntries(
     marketMetafields.map((m) => [m!.key, m!.value])
   );
@@ -102,10 +103,10 @@ export async function loader(args: Route.LoaderArgs) {
     const res = await storefront.query(METAOBJECT_QUERY, {
       variables: { id: heroBannerId },
     });
-
-    if (res?.metaobject?.fields) {
+    const fields = res?.metaobject?.fields;
+    if (Array.isArray(fields) && fields.length > 0) {
       heroBanner = Object.fromEntries(
-        res.metaobject.fields.map((field: any) => [
+        fields.map((field: any) => [
           field.key,
           field.reference?.image ?? field.value,
         ])
@@ -113,11 +114,11 @@ export async function loader(args: Route.LoaderArgs) {
     }
   }
 
-  // Transform metafields to match PageLayout expected structure (guard against null)
-  const safeMetafields = metafields ?? {};
+  // Transform metafields to match PageLayout expected structure (guard against null/undefined)
+  const safeMetafields = metafields != null ? metafields : {};
   const transformedMetafields: { metafields: { [key: string]: string } } = {
     metafields: Object.fromEntries(
-      Object.entries(safeMetafields).map(([key, value]) => [key, value ?? ''])
+      Object.entries(safeMetafields ?? {}).map(([key, value]) => [key, value ?? ''])
     )
   };
 
