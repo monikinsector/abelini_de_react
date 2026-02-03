@@ -1,17 +1,17 @@
-import { useLoaderData } from 'react-router';
-import type { Route } from './+types/blog._index';
-import { getPaginationVariables } from '@shopify/hydrogen';
-import { PaginatedResourceSection } from '~/components/PaginatedResourceSection';
-import type { BlogsQuery, ArticleItemFragment } from 'storefrontapi.generated';
-import { BlogCategories } from '~/components/Blog/BlogCategories';
-import { ArticleItem } from '~/components/Blog/ArticleItem';
-import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
+import {useLoaderData} from 'react-router';
+import type {Route} from './+types/blog._index';
+import {getPaginationVariables} from '@shopify/hydrogen';
+import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import type {BlogsQuery, ArticleItemFragment} from 'storefrontapi.generated';
+import {BlogCategories} from '~/components/Blog/BlogCategories';
+import {ArticleItem} from '~/components/Blog/ArticleItem';
+import Breadcrumb, {type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
 import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedResourceSection';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = () => {
-  return [{ title: `Abelini | Blogs` }];
+  return [{title: `Abelini | Blogs`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -21,19 +21,18 @@ export async function loader(args: Route.LoaderArgs) {
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
 
-  return { ...deferredData, ...criticalData };
+  return {...deferredData, ...criticalData};
 }
 
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
-async function loadCriticalData({ context, request }: Route.LoaderArgs) {
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 24,
+async function loadCriticalData({context, request}: Route.LoaderArgs) {
+  const paginationVariables = getPaginationVariables(request, {pageBy: 24,
   });
 
-  const [{ blogs }, { articles }] = await Promise.all([
+  const [{blogs}, {articles}] = await Promise.all([
     context.storefront.query(BLOGS_QUERY, {
       variables: {
         country: paginationVariables.country,
@@ -47,7 +46,7 @@ async function loadCriticalData({ context, request }: Route.LoaderArgs) {
     }),
   ]);
 
-  return { blogs, articles };
+  return {blogs, articles};
 }
 
 /**
@@ -55,15 +54,15 @@ async function loadCriticalData({ context, request }: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({ context }: Route.LoaderArgs) {
+function loadDeferredData({context}: Route.LoaderArgs) {
   return {};
 }
 
 export default function Blogs() {
-  const { blogs, articles } = useLoaderData<typeof loader>();
+  const {blogs, articles} = useLoaderData<typeof loader>();
   const breadcrumbItems: BreadcrumbItem[] = [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
+    {label: 'Home', href: '/'},
+    {label: 'Blog', href: '/blog'},
   ];
   return (
     <>
@@ -71,12 +70,12 @@ export default function Blogs() {
       <Breadcrumb items={breadcrumbItems} />
       <section className='border-t-1 border-t-gray-300'>
         {/* Blog Categories */}
-        <BlogCategories
-          blogs={blogs}
-          selectedBlogHandle={null}
-        />
+          <BlogCategories
+            blogs={blogs}
+            selectedBlogHandle={null}
+          />
       </section>
-      <section className='border-t-1 border-t-gray-300'>
+      <section className='border-t-1 border-t-gray-300'>        
         <h1 className="lg:text-h2 text-h2-m text-primary mx-auto text-center my-6">ABELINI BLOG</h1>
       </section>
 
@@ -88,7 +87,7 @@ export default function Blogs() {
               <BlogPaginatedResourceSection<ArticleItemFragment>
                 connection={articles}
               >
-                {({ node: article, index }) => (
+                {({node: article, index}) => (
                   <ArticleItem
                     key={article.id}
                     article={article}
@@ -106,7 +105,7 @@ export default function Blogs() {
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog
 const BLOGS_QUERY = `#graphql
-  query BlogsIndex(
+  query Blogs(
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
@@ -157,7 +156,7 @@ const ALL_ARTICLES_QUERY = `#graphql
     ) {
       nodes {
         ...on Article {
-          ...ArticleItemIndex
+          ...ArticleItem
         }
       }
       pageInfo {
@@ -168,7 +167,7 @@ const ALL_ARTICLES_QUERY = `#graphql
       }
     }
   }
-  fragment ArticleItemIndex on Article {
+  fragment ArticleItem on Article {
     author: authorV2 {
       name
     }
@@ -222,7 +221,7 @@ const ALL_ARTICLES_QUERY = `#graphql
         }
       }
     }
-    summary: excerpt
+    summary: excerptHtml
     publishedAt
     title
     blog {
