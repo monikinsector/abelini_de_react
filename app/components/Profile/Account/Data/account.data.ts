@@ -12,7 +12,7 @@ export const accountSections = [
         links: [
             {
                 name: "My Shopping Bag",
-                href: "/checkout/cart"
+                href: "/cart"
             },{
                 name: "View your order history",
                 href: "/account/orders"
