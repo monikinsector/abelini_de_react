@@ -12,7 +12,10 @@ import Review from '~/components/Common/Review';
 import Instagram from '~/components/Common/Instagram';
 import { useLoaderData } from 'react-router';
 import type { HeroBannerProps } from '~/components/Homepage/Data/homepage.data';
-import { fetchGoogleReviews, type SwaggerEnv } from '~/services/swagger.server';
+import {
+  fetchGoogleReviews,
+  type SwaggerReviewResponse,
+} from '~/services/swagger.server';
 
 export const meta: Route.MetaFunction = ({data, location}) => {
   // Use canonical URL from loader data, or construct from location
@@ -42,23 +45,34 @@ export const meta: Route.MetaFunction = ({data, location}) => {
 };
 
 
+/** Default when Swagger env vars are not set (e.g. on Oxygen until configured). */
+const DEFAULT_REVIEWS: SwaggerReviewResponse = {
+  trust_shops_total_review: { total_review: 0, percentage: '0' },
+  google_total_review: { total_review: 0, percentage: '0' },
+  google_reviews: [],
+};
+
 export async function loader({context, request}: Route.LoaderArgs) {
   const url = new URL(request.url);
   const canonicalUrl = `${url.origin}${url.pathname}`;
-  const swaggerEnv: SwaggerEnv = {
-    SWAGGER_API_URL: context?.env?.SWAGGER_API_URL,
-    SWAGGER_API_AUTH: context?.env?.SWAGGER_API_AUTH,
-  };
-  const reviewsData = await fetchGoogleReviews(swaggerEnv);
+  const apiUrl = context?.env?.SWAGGER_API_URL;
+  const apiAuth = context?.env?.SWAGGER_API_AUTH;
+  // Only fetch reviews when env is set (Oxygen requires these in deployment env, not .env)
+  const reviewsData =
+    apiUrl && apiAuth
+      ? await fetchGoogleReviews({ SWAGGER_API_URL: apiUrl, SWAGGER_API_AUTH: apiAuth })
+      : DEFAULT_REVIEWS;
   const {storefront} = context;
   
-  // Fetch market metafields to get hero banner ID
+  // Fetch market metafields to get hero banner ID (market can be null in Oxygen production)
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
-  const market = marketData.localization.market;
+  const market = marketData?.localization?.market ?? null;
+  const marketMetafields = (market?.metafields ?? []).filter(
+    (m: { key: string; value: string | null } | null | undefined): m is { key: string; value: string | null } =>
+      m != null
+  );
   const metafields: Record<string, string | null> = Object.fromEntries(
-    (market.metafields || [])
-      .filter((m: { key: string; value: string | null } | null | undefined): m is { key: string; value: string | null } => m !== null && m !== undefined)
-      .map((m: { key: string; value: string | null }) => [m.key, m.value])
+    marketMetafields.map((m) => [m!.key, m!.value])
   );
   
   const heroBannerId = (JSON.parse(metafields.home_banner || '[]') as string[])[0] as string | undefined;
@@ -69,12 +83,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
       variables: { id: heroBannerId },
     });
     
-    if (res?.metaobject?.fields) {
-      // Transform fields array into key-value object
+    const fields = res?.metaobject?.fields;
+    if (Array.isArray(fields) && fields.length > 0) {
+      // Transform fields array into key-value object (guard against null/undefined)
       heroBannerMetaobject = Object.fromEntries(
-        res.metaobject.fields.map((field: any) => [
+        fields.map((field: { key: string; value?: string | null; reference?: { image?: unknown } | null } & Record<string, unknown>) => [
           field.key,
-          field.reference?.image ?? field.value
+          field.reference?.image ?? field.value ?? null
         ])
       );
     }
@@ -97,7 +112,7 @@ export default function Homepage() {
   
   return (
     <>
-    <HeroBanner data={heroBannerMetaobject} />
+    {heroBannerMetaobject ? <HeroBanner data={heroBannerMetaobject} /> : null}
     <CategorySection />
     <Review />
     <SpotlightSection />

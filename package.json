@@ -19,6 +19,7 @@
   "dependencies": {
     "@fontsource/open-sans": "^5.2.7",
     "@shopify/hydrogen": "2025.7.0",
+    "@shopify/remix-oxygen": "^2.0.12",
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.6.0",
     "graphql": "^16.10.0",

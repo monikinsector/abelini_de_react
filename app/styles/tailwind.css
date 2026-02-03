@@ -13,6 +13,7 @@
     --color-secondary: #626262;
     --color-tertiary: #f60;
     --color-quaternary: #0A5050;
+    --color-quinary: #dee2e6;
     --color-bg-primary: #FCF4EC;
     --color-bg-secondary: #f6f6f6;
 }
@@ -25,7 +26,7 @@
     --color-secondary: var(--color-secondary);
     --color-tertiary: var(--color-tertiary);
     --color-quaternary: var(--color-quaternary);
-
+    --color-quinary: var(--color-quinary);
     --color-bg-primary: var(--color-bg-primary);
     --color-bg-secondary: var(--color-bg-secondary);
   
@@ -86,6 +87,10 @@ button.theme_button_navbar {
 
 button.theme_button_hmenu {
     @apply bg-black text-white font-bold text-[1rem] py-1 px-12 border border-black rounded-[24px] cursor-pointer hover:bg-transparent hover:text-black hover:border-black transition-all duration-450;
+}
+
+input.input-border {
+    @apply border border-quinary rounded-[24px] text-primary bg-white p-3 focus:outline-none;
 }
 
 

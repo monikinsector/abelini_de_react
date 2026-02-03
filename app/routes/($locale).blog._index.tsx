@@ -1,15 +1,17 @@
-import {useLoaderData} from 'react-router';
-import type {Route} from './+types/blog._index';
-import {getPaginationVariables} from '@shopify/hydrogen';
-import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
-import type {BlogsQuery, ArticleItemFragment} from 'storefrontapi.generated';
-import {BlogCategories} from '~/components/Blog/BlogCategories';
-import {ArticleItem} from '~/components/Blog/ArticleItem';
+import { useLoaderData } from 'react-router';
+import type { Route } from './+types/blog._index';
+import { getPaginationVariables } from '@shopify/hydrogen';
+import { PaginatedResourceSection } from '~/components/PaginatedResourceSection';
+import type { BlogsQuery, ArticleItemFragment } from 'storefrontapi.generated';
+import { BlogCategories } from '~/components/Blog/BlogCategories';
+import { ArticleItem } from '~/components/Blog/ArticleItem';
+import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
+import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedResourceSection';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Abelini | Blogs`}];
+  return [{ title: `Abelini | Blogs` }];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -19,18 +21,19 @@ export async function loader(args: Route.LoaderArgs) {
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
 
-  return {...deferredData, ...criticalData};
+  return { ...deferredData, ...criticalData };
 }
 
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
-async function loadCriticalData({context, request}: Route.LoaderArgs) {
-  const paginationVariables = getPaginationVariables(request, {pageBy: 24,
+async function loadCriticalData({ context, request }: Route.LoaderArgs) {
+  const paginationVariables = getPaginationVariables(request, {
+    pageBy: 24,
   });
 
-  const [{blogs}, {articles}] = await Promise.all([
+  const [{ blogs }, { articles }] = await Promise.all([
     context.storefront.query(BLOGS_QUERY, {
       variables: {
         country: paginationVariables.country,
@@ -44,7 +47,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     }),
   ]);
 
-  return {blogs, articles};
+  return { blogs, articles };
 }
 
 /**
@@ -52,52 +55,58 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({context}: Route.LoaderArgs) {
+function loadDeferredData({ context }: Route.LoaderArgs) {
   return {};
 }
 
 export default function Blogs() {
-  const {blogs, articles} = useLoaderData<typeof loader>();
-
+  const { blogs, articles } = useLoaderData<typeof loader>();
+  const breadcrumbItems: BreadcrumbItem[] = [
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog' },
+  ];
   return (
-    <section>
-      <div className="container-fluid px-4 lg:px-10 my-6">
-        <div className="blogs">
-          <h1 className="text-h2 font-bold text-primary mx-auto text-center my-6">Blog</h1>
+    <>
+      {/* Breadcrumb */}
+      <Breadcrumb items={breadcrumbItems} />
+      <section className='border-t-1 border-t-gray-300'>
+        {/* Blog Categories */}
+        <BlogCategories
+          blogs={blogs}
+          selectedBlogHandle={null}
+        />
+      </section>
+      <section className='border-t-1 border-t-gray-300'>
+        <h1 className="lg:text-h2 text-h2-m text-primary mx-auto text-center my-6">ABELINI BLOG</h1>
+      </section>
 
-          {/* Blog Categories */}
-          <BlogCategories
-            blogs={blogs}
-            selectedBlogHandle={null}
-          />
-
-          {/* Articles Section */}
+      {/* Articles Section */}
+      <section className='lg:py-7 bg-bg-secondary'>
+        <div className="container flex items-center flex-col mx-auto">
           {articles && (
-            <div className="articles-section">
-              <div className="articles-grid grid grid-cols-2 lg:grid-cols-4">
-                <PaginatedResourceSection<ArticleItemFragment>
-                  connection={articles}
-                >
-                  {({node: article, index}) => (
-                    <ArticleItem
-                      article={article}
-                      key={article.id}
-                      loading={index < 4 ? 'eager' : 'lazy'}
-                    />
-                  )}
-                </PaginatedResourceSection>
-              </div>
+            <div className=" lg:pl-6 pl-4 lg:pr-6 pr-4 max-w-7xl mx-auto">
+              <BlogPaginatedResourceSection<ArticleItemFragment>
+                connection={articles}
+              >
+                {({ node: article, index }) => (
+                  <ArticleItem
+                    key={article.id}
+                    article={article}
+                    loading={index < 4 ? 'eager' : 'lazy'}
+                  />
+                )}
+              </BlogPaginatedResourceSection>
             </div>
           )}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog
 const BLOGS_QUERY = `#graphql
-  query Blogs(
+  query BlogsIndex(
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
@@ -105,6 +114,18 @@ const BLOGS_QUERY = `#graphql
       nodes {
         title
         handle
+        metafield(namespace: "custom", key: "icon") {
+          reference {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
         seo {
           title
           description
@@ -136,7 +157,7 @@ const ALL_ARTICLES_QUERY = `#graphql
     ) {
       nodes {
         ...on Article {
-          ...ArticleItem
+          ...ArticleItemIndex
         }
       }
       pageInfo {
@@ -147,7 +168,7 @@ const ALL_ARTICLES_QUERY = `#graphql
       }
     }
   }
-  fragment ArticleItem on Article {
+  fragment ArticleItemIndex on Article {
     author: authorV2 {
       name
     }
@@ -161,6 +182,47 @@ const ALL_ARTICLES_QUERY = `#graphql
       width
       height
     }
+    metafield(namespace: "custom", key: "thumbnail_image") {
+      reference {
+        ... on MediaImage {
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+    }
+    date: metafield(namespace: "custom", key: "date") {
+      type
+      value
+    }
+   authorMeta: metafield(namespace: "custom", key: "author_details") {
+      reference {
+        ... on Metaobject {
+          id
+          type
+          fields {
+            key
+            value
+          }
+          profileImage: field(key: "profile_image") {
+            reference {
+              ... on MediaImage {
+                image {
+                  url
+                  altText
+                  width
+                  height
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    summary: excerpt
     publishedAt
     title
     blog {

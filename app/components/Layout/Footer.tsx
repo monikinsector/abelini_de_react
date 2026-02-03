@@ -1,6 +1,8 @@
-import {Suspense} from 'react';
+import { Suspense, useEffect, useRef} from 'react';
 import {Await, Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
+import { useFetcher } from 'react-router-dom';
+import { generateEventId } from '~/lib/analytics';
 
 import type {FooterQuery} from 'storefrontapi.generated';
 import {
@@ -8,12 +10,15 @@ import {
   CUSTOMER_SERVICE_LINKS,
   SOCIAL_MEDIA_LINKS,
   FOOTER_LINKS,
+  textSubscribe,
   type FooterSection,
   type FooterLink,
   type CustomerServiceLink,
   type SocialMediaLink,
   type FooterLinkItem,
 } from './Data/layout.data';
+
+import {FormAlert} from '~/components/Common/FormAlert';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -38,62 +43,127 @@ export function Footer({
 // Footer menu data structure types are now imported from layout.data.ts
 
 function FooterMenu() {
+  const fetcher = useFetcher();
+  const formRef = useRef<HTMLFormElement>(null);
+  
+  const isSubmitting = fetcher.state === 'submitting';
+  // Standardized response check
+  const res = fetcher.data as { success?: boolean; message?: string, email?: string, sha256_email?: string } | undefined;
+
+  // Clear form only on true success
+  useEffect(() => {
+    if (res?.success === true && formRef.current) {
+      formRef.current.reset();
+
+      if (typeof globalThis === 'undefined') return;
+      // `dataLayer` is a GTM-managed global with a dynamic schema (mixed JSON/string values).
+      // TypeScript cannot infer its shape reliably, so `any` is used intentionally here.
+      const dataLayer = (globalThis as any).dataLayer = (globalThis as any).dataLayer || [];
+
+        dataLayer.push({
+          event: 'subscribe',
+          _clear: true,
+          event_data: {
+            label: 'newsletter',
+            location: 'footer',
+          },
+          id: generateEventId(),
+          user: {
+            email: res?.email,
+            email_sha256: res?.sha256_email,
+          },
+        });
+    }
+  }, [res]);
+
   return (
-    <nav className="footer-menu bg-[#f4f4f4]" role="navigation">
+    <nav className="footer-menu bg-bg-secondary" role="navigation">
       {/* Footer Top Section - Newsletter */}
-      <div className="px-10 items-center grid lg:grid-cols-3 grid-cols-1 gap-6 border-b border-t border-[#dee2e6] pb-6 pt-6">
+      <div className="px-10 items-center grid lg:grid-cols-3 grid-cols-1 border-b border-t border-quinary pb-6 pt-6">
         {/* Heading */}
-        <div className="lg:col-span-1 col-span-1 text-center md:text-left">
-          <h2 className="text-h2 font-bold text-primary capitalize">
-            Stay In Touch!
-          </h2>
+        <div className="flex justify-center lg:justify-start mb-6">
+          <p className="text-h2-m lg:text-h2 leading-h2-m lg:leading-h2 font-bold text-primary my-4 tracking-[1px]">
+            {textSubscribe.stayInTouch}
+          </p>
         </div>
 
         {/* Newsletter Form */}
-        <div className="lg:col-span-2 col-span-1 flex flex-col gap-4">
-          <form
-            className="flex flex-col sm:flex-row gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              // Handle form submission here
-            }}
+        <div className="lg:col-span-2 col-span-1 mt-3 lg:mt-0">
+          <fetcher.Form
+            method="post"
+            action="/footer/newsletter"
+            ref={formRef}
+            className="flex flex-col gap-3"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-3 w-full gap-6">
-              <input
-                type="text"
-                placeholder="Your Name *"
-                required
-                style={{
-                  boxShadow: 'none !important',
-                }}
-                className="p-3 rounded-[24px] !border-[2px] border-[#111111] bg-white text-primary placeholder:text-gray-400 focus:outline-none focus:ring-[#111111] text-[12px] font-regular flex-1"
-              />
-              <input
-                type="email"
-                placeholder="Your email *"
-                required
-                className="p-3 !focus:shadow-none rounded-[24px] !border-[2px]  border-[#111111] bg-white text-primary placeholder:text-gray-400 focus:outline-none focus:ring-[#111111] text-[12px] flex-1"
-              />
-              <button type="submit" className="btn-black">
-                Subscribe
-              </button>
-            </div>
-          </form>
+            <FormAlert 
+              success={res?.success} 
+              message={res?.message} 
+            />
+            <div className="grid grid-cols-1 lg:grid-cols-12 w-full gap-y-3 lg:gap-y-2 lg:gap-x-4">
+              {/* Name Input */}
+              <div className="lg:col-span-4 col-span-12">
+                <input
+                  name="name"
+                  type="text"
+                  placeholder={textSubscribe.yourName}
+                  required
+                  disabled={isSubmitting}
+                  className="w-full input-border"
+                />
+              </div>
 
-          {/* Privacy Notice */}
-          <p className="text-secondary text-p-10">
-            By subscribing, some personal data such as your name and email
-            address are collected and stored securely for the purposes of
-            sending you order updates, special offers, and other promotional
-            materials. For further information on how we manage your data,
-            please see our{' '}
-            <a
-              href="information/privacy-policy"
-              className="underline font-medium text-primary hover:opacity-70 transition-opacity"
-            >
-              Privacy Notice
-            </a>
-          </p>
+              {/* Email Input */}
+              <div className="lg:col-span-4 col-span-12">
+                <input
+                  name="email"
+                  type="email"
+                  placeholder={textSubscribe.yourEmail}
+                  required
+                  disabled={isSubmitting}
+                  className="w-full input-border"
+                />
+              </div>
+
+              {/* Subscribe Button (Order-2 on mobile, Order-1 on desktop) */}
+              <div className="lg:col-span-4 col-span-12 order-2 lg:order-1">
+                <button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="w-full btn-black"
+                >
+                  {isSubmitting ? textSubscribe.subscribing : textSubscribe.subscribe}
+                </button>
+              </div>
+
+              {/* Privacy Notice (Order-1 on mobile, Order-2 on desktop) */}
+              <div className="col-span-12 mt-0 lg:mt-3 order-1 lg:order-2">
+                <div className="flex items-center text-p-10">
+                  {/* Hidden checkbox logic preserved */}
+                  <input
+                    type="checkbox"
+                    name="subcribe_agree"
+                    id="subcribe-input"
+                    value="1"
+                    className="hidden"
+                    defaultChecked
+                  />
+                  <label 
+                    htmlFor="subcribe-input" 
+                    className="text-secondary text-p-10 tracking-[0.3px]"
+                  >
+                    {textSubscribe.privacyText}
+                    <a 
+                      href="/privacy-policy#email-subscription" 
+                      target="_blank" 
+                      className="underline font-medium"
+                    >
+                      {textSubscribe.privacyLinkText}
+                    </a>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </fetcher.Form>
         </div>
       </div>
 
@@ -124,7 +194,7 @@ function FooterMenu() {
           </div>
         </div>
         {/* Contact Support Section */}
-        <div className="border-t border-b border-[#111111] py-6 mb-4">
+        <div className="border-t border-b border-primary py-6 mb-4">
           <div className="flex justify-center items-center lg:gap-24 gap-8">
             {CUSTOMER_SERVICE_LINKS.map((link: CustomerServiceLink, linkIndex: number) => (
               <Link

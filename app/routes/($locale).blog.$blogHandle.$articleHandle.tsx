@@ -1,11 +1,11 @@
-import {useLoaderData} from 'react-router';
-import type {Route} from './+types/blog.$blogHandle.$articleHandle';
-import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {ArticleContent} from '~/components/Blog/ArticleContent';
-import {BlogCategories} from '~/components/Blog/BlogCategories';
+import { useLoaderData } from 'react-router';
+import type { Route } from './+types/blog.$blogHandle.$articleHandle';
+import { redirectIfHandleIsLocalized } from '~/lib/redirect';
+import { ArticleContent } from '~/components/Blog/ArticleContent';
+import { BlogCategories } from '~/components/Blog/BlogCategories';
 
-export const meta: Route.MetaFunction = ({data}: {data: Route.LoaderData}) => {
-  return [{title: `Abelini | ${data?.article.title ?? ''} article`}];
+export const meta: Route.MetaFunction = ({ data }: { data: Route.LoaderData }) => {
+  return [{ title: `Abelini | ${data?.article.title ?? ''} article` }];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -15,23 +15,23 @@ export async function loader(args: Route.LoaderArgs) {
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
 
-  return {...deferredData, ...criticalData};
+  return { ...deferredData, ...criticalData };
 }
 
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
-async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
-  const {blogHandle, articleHandle} = params;
+async function loadCriticalData({ context, request, params }: Route.LoaderArgs) {
+  const { blogHandle, articleHandle } = params;
 
   if (!articleHandle || !blogHandle) {
-    throw new Response('No article handle or blog handle found', {status: 404});
+    throw new Response('No article handle or blog handle found', { status: 404 });
   }
 
-  const {country, language} = context.storefront.i18n;
+  const { country, language } = context.storefront.i18n;
 
-  const [{blog}, {blogs}] = await Promise.all([
+  const [{ blog }, { blogs }] = await Promise.all([
     context.storefront.query(ARTICLE_QUERY, {
       variables: {
         blogHandle,
@@ -50,7 +50,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   ]);
 
   if (!blog?.articleByHandle) {
-    throw new Response(null, {status: 404});
+    throw new Response(null, { status: 404 });
   }
 
   redirectIfHandleIsLocalized(
@@ -67,7 +67,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
 
   const article = blog.articleByHandle;
 
-  return {article, blogs, blogHandle};
+  return { article, blogs, blogHandle };
 }
 
 /**
@@ -75,12 +75,12 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({context}: Route.LoaderArgs) {
+function loadDeferredData({ context }: Route.LoaderArgs) {
   return {};
 }
 
 export default function Article() {
-  const {article, blogs, blogHandle} = useLoaderData<typeof loader>();
+  const { article, blogs, blogHandle } = useLoaderData<typeof loader>();
 
   return (
     <section>
@@ -110,7 +110,7 @@ export default function Article() {
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog
 const BLOGS_QUERY = `#graphql
-  query Blogs(
+  query BlogsHandle(
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
@@ -129,7 +129,7 @@ const BLOGS_QUERY = `#graphql
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog#field-blog-articlebyhandle
 const ARTICLE_QUERY = `#graphql
-  query Article(
+  query ArticleHandle(
     $articleHandle: String!
     $blogHandle: String!
     $country: CountryCode

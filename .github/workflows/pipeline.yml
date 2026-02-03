@@ -34,9 +34,8 @@ jobs:
 
       - name: Enforce Custom Critical Issues
         run: node scripts/critical-issue-check.js
-
-      # SonarCloud
-      - name: SonarCloud Scan
+      # SonarCloud (MAIN ONLY)
+      - name: SonarCloud Scan (all branches)
         uses: SonarSource/sonarcloud-github-action@refs/heads/master
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
