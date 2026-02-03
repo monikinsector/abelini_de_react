@@ -11,10 +11,11 @@ const TopStickBar = (props: Props) => {
     const onScroll = () => {
       if (!ticking.current) {
         ticking.current = true;
-        globalThis.requestAnimationFrame(() => {
+        const runAnimationFrame = typeof window !== 'undefined' ? window.requestAnimationFrame : (cb: FrameRequestCallback) => { cb(0); return 0; };
+        runAnimationFrame(() => {
           const doc = document.documentElement;
-          const scrollTop = window.scrollY || window.pageYOffset || doc.scrollTop || 0;
-          const maxScroll = doc.scrollHeight - window.innerHeight;
+          const scrollTop = (typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset) : 0) || doc.scrollTop || 0;
+          const maxScroll = doc.scrollHeight - (typeof window !== 'undefined' ? window.innerHeight : 0);
           const pct = maxScroll > 0 ? scrollTop / maxScroll : 0;
           setVisible(pct >= 0.1);
           ticking.current = false;
@@ -22,19 +23,24 @@ const TopStickBar = (props: Props) => {
       }
     };
 
-    globalThis.addEventListener("scroll", onScroll, { passive: true });
+    if (typeof window !== 'undefined') {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
     // initialize on mount
     onScroll();
-    return () => globalThis.removeEventListener("scroll", onScroll);
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
   }, []);
 
   return (
     <div
-      className={`topstickbar md:py-[10px] fixed top-0 left-0 right-0 z-[9999] transition-opacity duration-300 ease-in-out shadow-[0_0.5rem_1rem_rgba(0,0,0,0.15)] bg-white w-full ${
-        visible
-          ? "opacity-100 pointer-events-auto"
-          : "opacity-0 pointer-events-none"
-      }`}
+      className={`topstickbar md:py-[10px] fixed top-0 left-0 right-0 z-[9999] transition-opacity duration-300 ease-in-out shadow-[0_0.5rem_1rem_rgba(0,0,0,0.15)] bg-white w-full ${visible
+        ? "opacity-100 pointer-events-auto"
+        : "opacity-0 pointer-events-none"
+        }`}
       aria-hidden={!visible}
     >
       <div className="container mx-auto lg:px-0 py-1 px-[15px] text-[12.8px] max-w-[1140px]">
@@ -46,7 +52,7 @@ const TopStickBar = (props: Props) => {
               <br />
               Information
             </div>
- 
+
             <div className="hidden lg:flex flex-col p-0">
               <div className="max-h-[20px] overflow-hidden">
                 <span className="metal_purity_label mr-1!">Metal:</span>
@@ -61,35 +67,35 @@ const TopStickBar = (props: Props) => {
                 <span className="stone_color mr-1!">I</span>
               </div>
             </div>
- 
+
             <div className="flex flex-col p-0">
               <div className="block lg:hidden max-h-[20px] overflow-hidden">
                 <span>Metal:</span>
                 <span className="metal_purity">9K White Gold</span>
               </div>
- 
+
               <div className="stone_carat_div">
                 <span className="mr-1!">Carat:</span>
                 <span className="stone_carat">0.20</span>
               </div>
- 
+
               <div className="product_option_phone_view stone_clarity_div block">
                 <span className="mr-1!">Clarity:</span>
                 <span className="stone_clarity">SI2</span>
               </div>
- 
+
               <div>
                 <span className="mr-1!">Certificate:</span>
                 <span className="stone_certificate">ABELINI</span>
               </div>
- 
+
               <div className="product_option_phone_view stone_color_div block">
                 <span className="mr-1!">Color:</span>
                 <span className="stone_color">I</span>
               </div>
             </div>
           </div>
- 
+
           {/* <!-- RIGHT CONTENT COLUMN --> */}
           <div className="lg:w-8/12 w-6/12 p-0">
             <div className="flex flex-wrap m-0">
@@ -99,7 +105,7 @@ const TopStickBar = (props: Props) => {
                   <div className="flex flex-col p-0">
                     <span className="px-1">Our price</span>
                     <span
-  className="final_original_price org_price px-1 text-sm
+                      className="final_original_price org_price px-1 text-sm
              relative inline-block
              before:content-['']
              before:absolute
@@ -109,8 +115,8 @@ const TopStickBar = (props: Props) => {
              before:h-[1.5px]
              before:-translate-y-1/2
              before:bg-gray-500">
-  £392
-</span>
+                      £392
+                    </span>
                   </div>
                   <div className="p-0">
                     <i className="bi bi-code-slash"></i>
@@ -128,7 +134,7 @@ const TopStickBar = (props: Props) => {
                   </div>
                 </div>
               </div>
- 
+
               {/* <!-- NOT AVAILABLE BLOCK --> */}
               <div className="hidden lg:w-4/12 w-full p-0 justify-center noprice_block">
                 <div className="m-0 lg:ml-4 ml-0">
@@ -139,14 +145,14 @@ const TopStickBar = (props: Props) => {
                   </div>
                 </div>
               </div>
- 
+
               {/* <!-- CTA BUTTONS --> */}
               <div className="flex lg:w-8/12 w-full p-0 justify-center flex-col mt-2">
                 <div className="flex flex-wrap m-0">
                   <div className="lg:w-6/12 w-full px-[15px]">
                     <Button variant="orange" className="w-full md:text-sm!" >Add to Cart</Button>
                   </div>
- 
+
                   <div className="hidden lg:block lg:w-6/12 w-full px-[15px]">
                     <Button variant="outline" className="w-full md:text-xs!" >Book Showroom Appointment</Button>
                   </div>
@@ -159,6 +165,5 @@ const TopStickBar = (props: Props) => {
     </div>
   );
 };
- 
+
 export default TopStickBar;
- 
