@@ -206,16 +206,13 @@ export default function App() {
   const data = useRouteLoaderData<typeof loader>('root');
 
   return (
-    <Analytics.Provider
-      cart={data?.cart}
-      shop={data?.shop}
-      consent={data?.consent}
-    >
-      <PageLayout {...data}>
-        <Outlet />
-      </PageLayout>
-    </Analytics.Provider>
-  );
+  <>
+    <ZendeskScript />
+    <PageLayout {...data}>
+      <Outlet />
+    </PageLayout>
+  </>
+);
 }
 
 /* ----------------------------- ERROR BOUNDARY ---------------------------- */
