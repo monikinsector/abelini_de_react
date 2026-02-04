@@ -44,23 +44,19 @@ export default {
        */
       const mode =
         (env as Env & {NODE_ENV?: string}).NODE_ENV ?? process.env.NODE_ENV;
-      // eslint-disable-next-line import/no-unresolved
-      const buildModule = await import('virtual:react-router/server-build');
-      const hasRoutes =
-        (buildModule as {routes?: unknown}).routes != null;
-      const buildWithRoutes = hasRoutes
-        ? buildModule
-        : (buildModule as {default?: {routes?: unknown}})?.default ?? buildModule;
-      if ((buildWithRoutes as {routes?: unknown}).routes == null) {
-        throw new Error(
-          'Server build has no routes. Ensure "shopify hydrogen build" completed and the worker uses the built server output.',
-        );
-      }
-      const handleRequest = createRequestHandler({
-        build: buildWithRoutes as Awaited<typeof buildModule>,
-        mode: mode || 'production',
-        getLoadContext: () => hydrogenContext,
-      });
+        const build = await import('virtual:react-router/server-build');
+
+        // Debug logging
+        console.log('[DEBUG] Mode:', mode);
+        console.log('[DEBUG] Build loaded:', !!build);
+        console.log('[DEBUG] Routes:', build?.routes ? Object.keys(build.routes) : 'NO ROUTES');
+        console.log('[DEBUG] Entry:', build?.entry);
+        
+        const handleRequest = createRequestHandler({
+          build,
+          mode,
+          getLoadContext: () => hydrogenContext,
+        });
 
       const response = await handleRequest(request);
 
