@@ -15,5 +15,7 @@ declare global {
     SWAGGER_API_AUTH?: string;
     CSRF_TOKEN?: string;
     PUBLIC_GTM_ID?: string;
+    /** Set to "1" or "true" on staging only to show server error message in 500 response (never in production). */
+    DEBUG_SERVER_ERROR?: string;
   }
 }

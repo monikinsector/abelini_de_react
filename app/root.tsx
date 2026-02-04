@@ -11,7 +11,7 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-// import favicon from '~/assets/favicon.svg';
+import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import tailwindCss from './styles/tailwind.css?url';
 import carouselCss from './styles/carousel.css?url';
@@ -75,7 +75,7 @@ export function links() {
       rel: 'preconnect',
       href: 'https://widget-mediator.zopim.com',
     },
-    // {rel: 'icon', type: 'image/svg+xml', href: favicon},
+    {rel: 'icon', type: 'image/svg+xml', href: favicon},
   ];
 }
 
