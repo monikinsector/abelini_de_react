@@ -46,7 +46,7 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
   const parsedQuicklinks = typeof rawQuicklinks === 'string' ? JSON.parse(rawQuicklinks) : rawQuicklinks;
 
   // Extract links from Shopify rich text for quicklinks
-  const quicklinks =
+   const quicklinks =
     parsedQuicklinks?.children
       ?.find((node: any) => node.type === 'list')
       ?.children?.map((listItem: any) => {
@@ -98,7 +98,7 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
            {quicklinks.map((item, index) => (
               <li key={index}>
                 <Link
-                  href={`#${item.url.replace('scroll:', '')}`}
+                  to={`#${item.url.replace('scroll:', '')}`}
                   className="text-primary hover:underline"
                 >
                   – {item.text}
