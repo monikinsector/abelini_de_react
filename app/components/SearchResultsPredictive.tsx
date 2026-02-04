@@ -93,7 +93,7 @@ function SearchResultsPredictiveArticles({
       <ul>
         {articles.map((article) => {
           const articleUrl = urlWithTrackingParams({
-            baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
+            baseUrl: `/blog/${article.handle}`,
             trackingParams: article.trackingParameters,
             term: term.current ?? '',
           });
@@ -287,7 +287,8 @@ function usePredictiveSearch(): UsePredictiveSearchReturn {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   if (fetcher?.state === 'loading') {
-    term.current = String(fetcher.formData?.get('q') || '');
+    const queryValue = fetcher.formData?.get('q');
+    term.current = typeof queryValue === 'string' ? queryValue : '';
   }
 
   // capture the search input element as a ref

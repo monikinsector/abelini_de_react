@@ -11,7 +11,7 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-import favicon from '~/assets/favicon.svg';
+// import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import tailwindCss from './styles/tailwind.css?url';
 import carouselCss from './styles/carousel.css?url';
@@ -20,6 +20,7 @@ import {PageLayout} from './components/PageLayout';
  * Zendesk Script for live chat
  */
 import {ZendeskScript} from './components/Common/ZendeskScript';
+import { Script } from '@shopify/hydrogen';
 
 export type RootLoader = typeof loader;
 
@@ -74,7 +75,7 @@ export function links() {
       rel: 'preconnect',
       href: 'https://widget-mediator.zopim.com',
     },
-    {rel: 'icon', type: 'image/svg+xml', href: favicon},
+    // {rel: 'icon', type: 'image/svg+xml', href: favicon},
   ];
 }
 
@@ -88,11 +89,13 @@ export async function loader(args: Route.LoaderArgs) {
   const {storefront, env} = args.context;
 
   const marketData = await storefront.query(LOCALIZATION_MARKET_QUERY);
-  const market = marketData.localization.market;
+  const market = marketData?.localization?.market ?? null;
+  const rawMetafields = market?.metafields;
+  const marketMetafields = Array.isArray(rawMetafields)
+    ? rawMetafields.filter((m) => m != null)
+    : [];
   const metafields: Record<string, string | null> = Object.fromEntries(
-    market.metafields
-      .filter((m) => m !== null && m !== undefined)
-      .map((m) => [m!.key, m!.value])
+    marketMetafields.map((m) => [m!.key, m!.value])
   );
   const heroBannerId = (JSON.parse(metafields.home_banner || '[]') as string[])[0] as string | undefined;
   let heroBanner: Record<string, any> = {};
@@ -100,10 +103,10 @@ export async function loader(args: Route.LoaderArgs) {
     const res = await storefront.query(METAOBJECT_QUERY, {
       variables: { id: heroBannerId },
     });
-
-    if (res?.metaobject?.fields) {
+    const fields = res?.metaobject?.fields;
+    if (Array.isArray(fields) && fields.length > 0) {
       heroBanner = Object.fromEntries(
-        res.metaobject.fields.map((field: any) => [
+        fields.map((field: any) => [
           field.key,
           field.reference?.image ?? field.value,
         ])
@@ -111,10 +114,11 @@ export async function loader(args: Route.LoaderArgs) {
     }
   }
 
-  // Transform metafields to match PageLayout expected structure
+  // Transform metafields to match PageLayout expected structure (guard against null/undefined)
+  const safeMetafields = metafields != null ? metafields : {};
   const transformedMetafields: { metafields: { [key: string]: string } } = {
     metafields: Object.fromEntries(
-      Object.entries(metafields).map(([key, value]) => [key, value ?? ''])
+      Object.entries(safeMetafields ?? {}).map(([key, value]) => [key, value ?? ''])
     )
   };
 
@@ -148,6 +152,9 @@ export async function loader(args: Route.LoaderArgs) {
       country: args.context.storefront.i18n.country,
       language: args.context.storefront.i18n.language,
     },
+    publicVars: {
+      GTM_ID: env?.PUBLIC_GTM_ID ?? "",
+    }
   };
 }
 
@@ -203,6 +210,10 @@ async function loadDeferredData({context}: Route.LoaderArgs) {
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+
+  const data = useRouteLoaderData<RootLoader>('root');
+  const GTM_ID = data?.publicVars?.GTM_ID;
+
   return (
     <html lang="en">
       <head>
@@ -214,8 +225,46 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="stylesheet" href={appStyles}></link> */}
         <Meta />
         <Links />
+        
+        {/* Initialize dataLayer */}
+        <Script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+            `,
+          }}
+        />
+
+        {/* GTM container */}
+        <Script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(w,d,s,l,i){
+                w[l]=w[l]||[];
+                w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0],
+                    j=d.createElement(s),
+                    dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');
+            `,
+          }}
+        />
       </head>
       <body>
+        <noscript>
+          <iframe
+            title='GTM-Analytics'
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
         <div>
         </div>
         {children}
@@ -330,3 +379,4 @@ const METAOBJECT_QUERY = `#graphql
     }
   }
 `;
+

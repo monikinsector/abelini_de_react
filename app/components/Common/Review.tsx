@@ -1,9 +1,9 @@
-import { Image } from '@shopify/hydrogen';
+import { Image, Script } from '@shopify/hydrogen';
 import React, { useState, useEffect, useRef } from 'react';
-import {Script} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
 import useEmblaCarousel from 'embla-carousel-react';
 import type { SwaggerReviewResponse } from '~/services/swagger.server';
+import { textReviews } from './Data/common.data';
 
 // Declare custom element for TypeScript
 declare global {
@@ -13,6 +13,11 @@ declare global {
         'data-etrusted-widget-id'?: string;
       };
     }
+  }
+  interface Window {
+    Trustpilot?: {
+      loadFromElement: (element: HTMLElement) => void;
+    };
   }
 }
 
@@ -35,6 +40,12 @@ const Review = () => {
 
   const hasInitializedEmbla = useRef(false);
 
+  const tabTransforms = {
+    trustpilot: 0,
+    trustshop: 100,
+    google: 200
+  } as const;
+
   useEffect(() => {
     if (!emblaApi || hasInitializedEmbla.current) return;
 
@@ -56,8 +67,20 @@ const Review = () => {
     });
   }, [emblaApi]);
 
+  useEffect(() => {
+    const tp = globalThis.window?.Trustpilot;
+    
+    if (trustpilotReviewsRef.current) {
+      tp?.loadFromElement(trustpilotReviewsRef.current);
+    }
+    
+    if (trustpilotWidgetRef.current) {
+      tp?.loadFromElement(trustpilotWidgetRef.current);
+    }
+  }, []);
+
   return (
-    <section className="bg-[#f6f6f6] px-4 py-8 flex justify-center">
+    <section className="bg-bg-secondary px-4 py-8 flex justify-center">
       <Script 
         async 
         src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js" 
@@ -68,15 +91,17 @@ const Review = () => {
         type="text/javascript"
       />
 
-      <div className="container">
+      <div className="container max-w-7xl">
         <div className="flex flex-col items-center justify-center mb-6">
-          <div className="w-full text-center px-[10px]">
-            <p className="text-[14px] font-light text-[#111111] leading-[20px] mb-2 tracking-[0.8px] uppercase mt-6">TESTIMONIALS</p>
-            <h2 className="font-bold tracking-[1px] text-[34px] leading-[38px] lg:text-[42px] lg:leading-[48px] mt-3">Our Customers Love Us</h2>
-            <p className="text-[14px] font-normal leading-[28px] tracking-[1px] text-[#111] lg:font-light lg:leading-[20px] lg:tracking-[0.8px] lg:mb-2 mt-3">More than 10000 happy customers all over Europe</p>
+          <div className="w-full text-center px-2.5">
+            <p className="text-p-14 font-light text-primary leading-p-14 mb-2 mt-6">{textReviews.testimonials}</p>
+            <h2 className="font-bold text-h2 leading-h2 ">{textReviews.ourCustomersLoveUs}</h2>
+            <p className="text-p-14 font-light leading-p-14 text-primary tracking-wider lg:mb-2 mt-3">
+              {textReviews.customer_all_over_europe}
+            </p>
           </div>
         </div>
-         <div className="grid grid-cols-3 lg:gap-4 gap-2 mb-8 tabs-tite-container border-b border-[#E4E4E4]" role="tablist">
+         <div className="grid grid-cols-3 lg:gap-4 gap-2 mb-8 border-b border-quinary" role="tablist">
           <div className="flex items-center justify-center">
             <button
               type="button"
@@ -84,14 +109,14 @@ const Review = () => {
               aria-selected={activeTab === 'trustpilot'}
               aria-controls="trustpilot-tabpanel"
               id="trustpilot-tab"
-              className={`overflow-hidden lg:px-4 lg:py-2 min-h-[90px] border-b-5 transition-all duration-200 h-full flex flex-col lg:block ${
-                activeTab === 'trustpilot' ? 'border-[#EF9000]' : 'border-transparent hover:border-[#EF9000]'
+              className={`overflow-hidden lg:px-4 lg:py-2 min-h-[90px] border-b-5 transition-all duration-200 flex flex-col lg:block ${
+                activeTab === 'trustpilot' ? 'border-tertiary' : 'border-transparent hover:border-tertiary'
               }`}
               onClick={() => setActiveTab('trustpilot')}
             >
               <Image
                 src="/assets/images/reviews/trustpilot.png" 
-                alt="trustpilot" 
+                alt={textReviews.alt_trustpilot} 
                 className="mx-auto mb-2 px-2" 
                 width={130}
                 height={30}
@@ -108,7 +133,7 @@ const Review = () => {
                   data-style-alignment="center"
                 >
                   <a href="https://uk.trustpilot.com/review/abelini.com" target="_blank" rel="noopener">
-                    Trustpilot
+                    {textReviews.trustpilot}
                   </a>
                 </div>
               </div>
@@ -123,13 +148,13 @@ const Review = () => {
               aria-controls="trustshop-tabpanel"
               id="trustshop-tab"
               className={`overflow-hidden lg:px-4 lg:py-2 min-h-[90px] border-b-5 transition-all duration-200 h-full ${
-                activeTab === 'trustshop' ? 'border-[#EF9000]' : 'border-transparent hover:border-[#EF9000]'
+                activeTab === 'trustshop' ? 'border-tertiary' : 'border-transparent hover:border-tertiary'
               }`}
               onClick={() => setActiveTab('trustshop')}
             >
               <Image 
                 src="/assets/images/reviews/trusted_shop.png" 
-                alt="Trusted Shop Logo" 
+                alt={textReviews.alt_trusted_shop_logo} 
                 className="mx-auto mb-2 px-2" 
                 width={130} 
                 height={30} 
@@ -139,11 +164,11 @@ const Review = () => {
                   ref={etrustedWidgetRef}
                   className="pointer-events-none"
                 >
-                  <p className="text-[13px] font-normal leading-5 tracking-[0.8px] text-[#111] mb-2 lg:text-[14px] lg:font-light lg:mb-0 lg:tracking-[0.8px]">
+                  <p className="text-p-13 font-normal tracking-[0.8px] text-primary lg:text-p-14 lg:font-light">
                     Trust Shop {reviewsData?.trust_shops_total_review?.percentage}
                     <span className="lg:hidden"><br /></span>
-                    <span className="hidden lg:inline"> | </span>
-                    {reviewsData?.trust_shops_total_review?.total_review} reviews
+                    <span className="hidden lg:inline"> {textReviews.pipe} </span>
+                    {reviewsData?.trust_shops_total_review?.total_review} {textReviews.reviews}
                   </p>
                 </div>
               </div>
@@ -158,23 +183,23 @@ const Review = () => {
               aria-controls="google-tabpanel"
               id="google-tab"
               className={`overflow-hidden lg:px-4 lg:py-2 min-h-[90px] border-b-5 transition-all duration-200 h-full ${
-                activeTab === 'google' ? 'border-[#EF9000]' : 'border-transparent hover:border-[#EF9000]'
+                activeTab === 'google' ? 'border-tertiary' : 'border-transparent hover:border-tertiary'
               }`}
               onClick={() => setActiveTab('google')}
             >
               <Image 
                 src="/assets/images/reviews/google.png" 
-                alt="Google Logo" 
+                alt={textReviews.alt_google_logo} 
                 className="mx-auto mb-2 px-2" 
                 width={130} 
                 height={30} 
               />
               <div className="flex items-center justify-center">
-                <p className="text-[13px] font-normal leading-5 tracking-[0.8px] text-[#111] mb-2 lg:text-[14px] lg:font-light lg:mb-0 lg:tracking-[0.8px]">
-                  Google {reviewsData?.google_total_review?.percentage}
+                <p className="text-p-13 font-normal tracking-[0.8px] text-primary lg:text-p-14 lg:font-light">
+                  {textReviews.google} {reviewsData?.google_total_review?.percentage}
                   <span className="lg:hidden"><br /></span>
-                  <span className="hidden lg:inline"> | </span>
-                  {reviewsData?.google_total_review?.total_review} reviews
+                  <span className="hidden lg:inline"> {textReviews.pipe} </span>
+                  {reviewsData?.google_total_review?.total_review} {textReviews.reviews}
                 </p>
               </div>
             </button>
@@ -182,15 +207,15 @@ const Review = () => {
         </div>
         <div className="w-full relative">
           <div className="flex overflow-hidden">
-            <div 
-              className="flex transition-transform duration-300 ease-in-out w-full"
-              style={{ transform: `translateX(-${activeTab === 'trustpilot' ? 0 : activeTab === 'trustshop' ? 100 : 200}%)` }}
-            >
+          <div 
+            className="flex w-full transition-transform duration-300 ease-in-out"
+            style={{ transform: `translateX(-${tabTransforms[activeTab]}%)` }}
+          >
               <div 
                 id="trustpilot-tabpanel"
                 role="tabpanel"
                 aria-labelledby="trustpilot-tab"
-                className="w-full flex-shrink-0 px-1"
+                className="w-full shrink-0 px-1"
               >
                 <div className="trustpilot-content">
                   <div 
@@ -210,7 +235,7 @@ const Review = () => {
                       target="_blank"
                       rel="noopener"
                     >
-                      Trustpilot
+                      {textReviews.trustpilot}
                     </a>
                   </div>
                 </div>
@@ -219,7 +244,7 @@ const Review = () => {
                 id="trustshop-tabpanel"
                 role="tabpanel"
                 aria-labelledby="trustshop-tab"
-                className="w-full flex-shrink-0 px-1"
+                className="w-full shrink-0 px-1"
               >
                 <div className="trustshop-content">
                   <div ref={etrustedReviewsRef}>
@@ -233,47 +258,39 @@ const Review = () => {
                 id="google-tabpanel"
                 role="tabpanel"
                 aria-labelledby="google-tab"
-                className="w-full flex-shrink-0 px-1"
+                className="w-full shrink-0 px-1"
               >
                 <div 
                   className="w-full relative overflow-hidden flex justify-center"
                   ref={emblaRef}
                 >
                   <div
-                    className="flex lg:w-[calc(100%-120px)] w-full mx-auto gap-4"
-                    // className="flex gap-4 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 px-4 py-8 google-revews-scroll-container"
+                    className="flex w-full gap-4 mx-auto lg:w-[calc(100%-120px)]"
                   >
                     {reviewsData?.google_reviews.map((review, i) => (
                       <div
                         key={review.review_id}
-                        /* Combined s-item-new and s-item-2 logic:
-                          - w-[320px] h-[300px]: Fixed dimensions from your CSS
-                          - border-black/10: Mapping rgba(0,0,0,.1)
-                          - transition-all duration-1000: Mapping transition: height 1s
-                        */
-                        className="flex-shrink-0 w-[320px] h-[300px] bg-white p-12 
-                                  cursor-pointer relative transition-all duration-1000 
-                                  border-[0.05em] border-black/10 rounded-[0.2em] 
-                                  text-center flex flex-col justify-between hover:shadow-md"
+                        className="shrink-0 w-80 h-76 bg-white p-12 cursor-pointer relative transition-all duration-1000 border border-quinary rounded text-center flex flex-col justify-between hover:shadow-md"
                       >
                         <div className="text-center relative overflow-hidden flex flex-col">
                           {/* Star Rating Section */}
                           <div className="flex justify-center mt-3 gap-1">
-                            {[...Array(5)].map((_, index) => (
+                            {Array.from({ length: 5 }).map((_, index) => (
                               <Image 
                                 key={`${review.review_id}-star-${index}`}
                                 src="/assets/images/icons/star.svg" 
                                 alt="Star" 
-                                className="!w-5"
+                                width={20}
+                                height={20}
                               />
                             ))}
                           </div>
-                          <p className="text-[14px] text-black font-bold my-4 text-xl capitalize"></p>
-                          <p className="text-[14px] font-light text-[#111] leading-[20px] tracking-[0.8px] mb-2 line-clamp-4">
+                          <p className="text-p-14 my-4 "></p>
+                          <p className="text-p-14 leading-p-16 font-light text-primary mb-2 line-clamp-4 capitalize">
                             {review.text}
                           </p>
                           {/* Author Text */}
-                          <p className="text-[12px] font-medium tracking-widest text-[#626262] mt-auto">
+                          <p className="text-p-12 font-medium tracking-widest text-secondary mt-auto">
                             {review.author}
                           </p>
                         </div>
@@ -286,19 +303,19 @@ const Review = () => {
                   <button
                     onClick={scrollPrev}
                     disabled={selectedIndex === 0}
-                    aria-label="Previous"
-                    className="absolute left-[0] top-1/2 -translate-y-1/2 z-10 bg-transparent lg:bg-[#111111] rounded-full lg:rounded-none w-fit disabled:opacity-50 disabled:cursor-not-allowed p-3"
+                    aria-label={textReviews.aria_label_previous}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-transparent lg:bg-primary rounded-full lg:rounded-none w-fit disabled:opacity-50 disabled:cursor-not-allowed p-3"
                   >
                     <Image
                       src="/assets/images/icons/arrow-left-white.svg"
-                      alt="Previous"
+                      alt={textReviews.alt_previous}
                       className="lg:block hidden"
                       width={24}
                       height={24}
                     />
                     <Image
                       src="/assets/images/icons/arrow-left-black.svg"
-                      alt="Previous"
+                      alt={textReviews.alt_previous}
                       className="lg:hidden block"
                       width={24}
                       height={24}
@@ -308,19 +325,19 @@ const Review = () => {
                   <button
                     onClick={scrollNext}
                     disabled={selectedIndex === scrollSnaps.length - 1}
-                    aria-label="Next"
-                    className="absolute right-[0] top-1/2 -translate-y-1/2 z-10 bg-transparent lg:bg-[#111111] rounded-full lg:rounded-none w-fit disabled:opacity-50 disabled:cursor-not-allowed p-3"
+                    aria-label={textReviews.aria_label_next}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-transparent lg:bg-primary rounded-full lg:rounded-none w-fit disabled:opacity-50 disabled:cursor-not-allowed p-3"
                   >
                     <Image
                       src="/assets/images/icons/arrow-right-white.svg"
-                      alt="Next"
+                      alt={textReviews.alt_next}
                       className="lg:block hidden"
                       width={24}
                       height={24}
                     />
                     <Image
                       src="/assets/images/icons/arrow-right-black.svg"
-                      alt="Next"
+                      alt={textReviews.alt_next}
                       className="lg:hidden block"
                       width={24}
                       height={24}

@@ -1,0 +1,25 @@
+import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
+import { fetchBlogSitemap, type ConfigEnv } from '~/services/sitemap.server';
+
+export async function loader({context}: LoaderFunctionArgs) {
+  const {storefront} = context;
+  
+  try {
+    // Get base URL from environment variables
+    const baseUrl = (context?.env as ConfigEnv)?.CONFIG_URL;
+
+    // Call the service
+    const sitemapXml = await fetchBlogSitemap(storefront, baseUrl);
+
+    // Return the XML Response
+    return new Response(sitemapXml, {
+      headers: {
+        'Content-Type': 'application/xml',
+        'Cache-Control': `public, max-age=${60 * 60 * 24}` // 24hr cache
+      },
+    });
+  } catch (error) {
+    console.error('Blog Sitemap Error:', error);
+    return new Response('Internal Server Error', { status: 500 });
+  }
+}

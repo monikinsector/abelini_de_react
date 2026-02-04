@@ -1,6 +1,6 @@
 import React from 'react'
 
-export type Spec = { 
+export type Spec = {
   key: string
   label: string
   value: React.ReactNode
@@ -14,7 +14,7 @@ export type ProductSpecsProps = {
   heading: string
 }
 
-const ProductSpecs: React.FC<ProductSpecsProps> = ({specs, leftColWidth = 'w-36', heading}) => {
+const ProductSpecs: React.FC<ProductSpecsProps> = ({ specs, leftColWidth = 'w-36', heading }) => {
   if (!specs || specs.length === 0) return null
 
   const handleInfoClick = (spec: Spec) => {
@@ -56,7 +56,7 @@ const ProductSpecs: React.FC<ProductSpecsProps> = ({specs, leftColWidth = 'w-36'
                           className="iconify"
                           data-icon="entypo:info-with-circle"
                           data-inline="false"
-                          style={{transform: 'rotate(360deg)'}}
+                          style={{ transform: 'rotate(360deg)' }}
                         >
                           <path
                             fill="currentColor"

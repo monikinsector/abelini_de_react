@@ -14,7 +14,7 @@ import { cn } from "~/lib/utils";
 import TopbarIconContent from "../Common/TopbarIconContent";
 
 
-function MenuHeader({globalPhone}: Readonly<{globalPhone: string}>) {
+function MenuHeader({ globalPhone }: Readonly<{ globalPhone: string }>) {
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const [hoverEntered, setHoverEntered] = useState("");
@@ -55,19 +55,19 @@ function MenuHeader({globalPhone}: Readonly<{globalPhone: string}>) {
   return (
     <>
       {/* Sentinel element to detect when navbar becomes stuck - placed just before nav */}
-      <div 
-        ref={sentinelRef} 
+      <div
+        ref={sentinelRef}
         className="md:block hidden h-px pointer-events-none"
         aria-hidden="true"
       />
-      
+
       {/* Desktop navigation */}
       <nav className='sticky top-8 z-99 md:block hidden relative bg-white border-t-1 border-t-gray-300'>
         <ul className='flex items-center justify-between relative bg-white md:px-10 lg:px-12'>
 
           {isNavbarStuck &&
             <li className="flex items-center gap-4">
-              <TopbarIconContent data={["Phone", "Location", "Abelini"]} isDesktop={false} phone={globalPhone}/>
+              <TopbarIconContent data={["Phone", "Location", "Abelini"]} isDesktop={false} phone={globalPhone} />
             </li>
           }
           {headerLinks.map((item, index) => {
@@ -98,7 +98,7 @@ function MenuHeader({globalPhone}: Readonly<{globalPhone: string}>) {
             )
           })}
           {/* Icons shown when navbar is Sticked */}
-          
+
           <li className="">
             <div className="relative ml-6 mr-4 min-w-[220px] max-w-sm">
               <input
@@ -121,7 +121,7 @@ function MenuHeader({globalPhone}: Readonly<{globalPhone: string}>) {
               <TopbarIconContent data={["Login", "Wish List", "Cart"]} isDesktop={false} />
             </li>
           )}
-          
+
         </ul>
 
         {/* {hoverEntered && ( */}
@@ -172,7 +172,7 @@ function MobileHeaderNav({
   useEffect(() => {
     if (isOpen) {
       // Save current scroll position
-      const scrollY = window.scrollY;
+      const scrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       // Apply styles to prevent scrolling
       document.body.style.position = 'fixed';
       document.body.style.top = `-${scrollY}px`;
@@ -185,7 +185,9 @@ function MobileHeaderNav({
         document.body.style.top = '';
         document.body.style.width = '';
         document.body.style.overflow = '';
-        window.scrollTo(0, scrollY);
+        if (typeof window !== 'undefined') {
+          window.scrollTo(0, scrollY);
+        }
       };
     }
   }, [isOpen]);
@@ -468,19 +470,23 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
     }
 
   }
+  // Guard against null/undefined to avoid "Cannot convert undefined or null to object"
+  const safeData = data != null && typeof data === 'object' ? data : {};
+  const dataKeys = Object.keys(safeData);
+
   return (
     <div className='w-full'>
       <div className={`w-full min-h-[50vh] px-8 py-4 grid border-t-1 border-t-gray-300 shadow-[0_0_30px_rgba(127,137,161,0.25)]`} style={{
         gridTemplateColumns: `repeat(${totalCols}, minmax(0, 1fr))`,
       }}>
-        {Object.keys(data).map((item, index) => {
+        {dataKeys.map((item, index) => {
           const columnNumber = +(item.split("-")[1]);
-          const colSpanValue = (lastColDoubleSpace && index == (Object.keys(data).length - 1)) ? 2 : columnNumber;
+          const colSpanValue = (lastColDoubleSpace && index === dataKeys.length - 1) ? 2 : columnNumber;
           return (
             <div key={`${item}`} className={`mt-2  col-span-${colSpanValue} pl-4`} style={{
               borderLeft: index >= leftBorderFromIndex ? "1px solid #dee2e6" : ""
             }}>
-              {data[item].map((d: HeaderItem, idx: number) => {
+              {(safeData[item] ?? []).map((d: HeaderItem, idx: number) => {
                 const { type, data } = d;
                 return returnAppropriateComponent(type, data);
               })}

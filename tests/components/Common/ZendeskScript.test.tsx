@@ -240,7 +240,7 @@ describe('ZendeskScript', () => {
     });
 
     it('logs success when Zendesk API is available after load', () => {
-      (window as any).zE = { someMethod: jest.fn() };
+      (globalThis as any).zE = { someMethod: jest.fn() };
       
       render(<ZendeskScript />);
 
@@ -255,7 +255,7 @@ describe('ZendeskScript', () => {
     });
 
     it('warns when script loads but API is not available', () => {
-      delete (window as any).zE;
+      delete (globalThis as any).zE;
       
       render(<ZendeskScript />);
 

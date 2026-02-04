@@ -1,18 +1,18 @@
 import { useState } from "react";
- 
-const images = ['/assets/images/ring.webp', '/assets/images/bracelet.avif']; 
- 
+
+const images = ['/assets/images/ring.webp', '/assets/images/bracelet.avif'];
+
 export default function ProductImagesMobile() {
   const [index, setIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
- 
+
   const next = () => setIndex((i) => (i + 1) % images.length);
   const prev = () =>
     setIndex((i) => (i - 1 + images.length) % images.length);
- 
+
   const onTouchStart = (e: React.TouchEvent) =>
     setTouchStart(e.touches[0].clientX);
- 
+
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchStart === null) return;
     const diff = touchStart - e.changedTouches[0].clientX;
@@ -20,7 +20,7 @@ export default function ProductImagesMobile() {
     if (diff < -50) prev();
     setTouchStart(null);
   };
- 
+
   return (
     <div className="lg:hidden w-full">
       <div
@@ -34,7 +34,7 @@ export default function ProductImagesMobile() {
           alt="Product"
           className="absolute inset-0 m-auto max-w-full max-h-full mix-blend-multiply"
         />
- 
+
         {/* ◀ Left Chevron */}
         <button
           onClick={prev}
@@ -49,7 +49,7 @@ export default function ProductImagesMobile() {
             <path d="M13.891 17.418a.697.697 0 0 1 0 .979.68.68 0 0 1-.969 0l-7.83-7.908a.697.697 0 0 1 0-.979l7.83-7.908a.68.68 0 0 1 .969 0 .697.697 0 0 1 0 .979L6.75 10z" />
           </svg>
         </button>
- 
+
         {/* ▶ Right Chevron */}
         <button
           onClick={next}
@@ -64,7 +64,7 @@ export default function ProductImagesMobile() {
             <path d="M6.109 17.418a.697.697 0 0 1 0 .979.68.68 0 0 1-.969 0 .697.697 0 0 1 0-.979L12.25 10 5.141 2.582a.697.697 0 0 1 0-.979.68.68 0 0 1 .969 0l7.83 7.908a.697.697 0 0 1 0 .979z" />
           </svg>
         </button>
- 
+
         {/* ● Indicators */}
         <ol className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 max-w-[90%] overflow-x-auto no-scrollbar px-2">
           {images.map((_, i) => (
@@ -90,4 +90,3 @@ export default function ProductImagesMobile() {
     </div>
   );
 }
- 

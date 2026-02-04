@@ -4,7 +4,7 @@ Hydrogen is Shopify’s stack for headless commerce. Hydrogen is designed to dov
 
 [Check out Hydrogen docs](https://shopify.dev/custom-storefronts/hydrogen)
 [Get familiar with Remix](https://remix.run/docs/en/v1)
-
+ 
 ## What's included
 
 - Remix
@@ -44,3 +44,7 @@ npm run dev
 
 Follow step 1 and 2 of <https://shopify.dev/docs/custom-storefronts/building-with-the-customer-account-api/hydrogen#step-1-set-up-a-public-domain-for-local-development>
 Follow step 1 and 2 of <https://shopify.dev/docs/custom-storefronts/building-with-the-customer-account-api/hydrogen#step-1-set-up-a-public-domain-for-local-development>
+
+
+
+
