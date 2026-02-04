@@ -18,7 +18,6 @@ export function InformationContent({page}: Readonly<InformationContentProps>) {
       {label: title, href: `/blog/${title}`},
     ];
   return (
-  //  <>
    <div className="page">
       <Breadcrumb items={breadcrumbItems} />
       <main dangerouslySetInnerHTML={{__html: body}} />
