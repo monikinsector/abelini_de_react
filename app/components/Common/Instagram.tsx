@@ -6,7 +6,7 @@ const INSTAGRAM_DOMAIN = 'abelini-australia';
 const Instagram: React.FC = ()  => {
   const [feed, setFeed] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
+  
   useEffect(() => {
     async function fetchInstagram() {
       const url = `https://instafeed.nfcube.com/feed/v6?limit=8&account=${INSTAGRAM_DOMAIN}.myshopify.com&fu=0&fid=0&hash=b235df62bfcaa704aee14a1f3712c19d`;
@@ -42,7 +42,7 @@ const Instagram: React.FC = ()  => {
 
   return (
    <section className="overflow-x-hidden flex flex-col">
-      <div className="flex flex-col container-fluid lg:px-10 px-4 my-6">
+      <div className="flex flex-col container-fluid lg:px-6 px-4 my-6">
         <h2 className="text-h3 font-bold text-primary my-6 tracking-wider text-center flex items-center justify-center gap-3">
           <Image
             src="/assets/images/icons/instagram.svg"
@@ -55,7 +55,7 @@ const Instagram: React.FC = ()  => {
           {loading ? (
             <div className="flex h-64 items-center justify-center text-gray-400">Loading Feed...</div>
           ) : (
-            <div className="flex gap-2 lg:gap-1 items-center overflow-x-auto md:overflow-x-visible px-2 md:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"  >
+            <div className="flex gap-2 items-center overflow-x-auto md:overflow-x-visible px-2 lg:px-0 lg:pr-8 [&::-webkit-scrollbar]:hidden"  >
                   {feed.map((item, index) => (
                     <a key={item.id} href={item.link || item.permalink} target='_blank' className="flex-none basis-1/2 md:basis-1/6">
                        <Image
