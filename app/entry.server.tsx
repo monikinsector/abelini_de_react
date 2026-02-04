@@ -39,6 +39,8 @@ export default async function handleRequest(
     scriptSrcElem: [
       "'self'",
       "'unsafe-inline'",
+      "https://cdn.shopify.com",
+      "https://*.shopify.com",
       'https://www.googletagmanager.com',
       'https://www.google-analytics.com',
       'https://ssl.google-analytics.com',
