@@ -19,39 +19,45 @@ export default async function handleRequest(
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
     },
-    scriptSrc: [ 
+    scriptSrc: [
       "'self'",
       "'unsafe-inline'",
       'https://www.googletagmanager.com',
-      'https://www.google-analytics.com'
+      'https://www.google-analytics.com',
+      'https://ssl.google-analytics.com',
+      'https://region1.google-analytics.com',
+      'https://*.googletagmanager.com',
+      'https://*.google-analytics.com',
+      'https://www.google.com',
+      'https://widget.trustpilot.com',
+      'https://integrations.etrusted.com',
+      'https://static.zdassets.com',
+      'https://*.zdassets.com',
+    ],
+    scriptSrcElem: [
+      "'self'",
+      "'unsafe-inline'",
+      'https://www.googletagmanager.com',
+      'https://www.google-analytics.com',
+      'https://ssl.google-analytics.com',
+      'https://region1.google-analytics.com',
+      'https://*.googletagmanager.com',
+      'https://*.google-analytics.com',
+      'https://www.google.com',
+      'https://widget.trustpilot.com',
+      'https://integrations.etrusted.com',
+      'https://static.zdassets.com',
+      'https://*.zdassets.com',
     ],
     imgSrc: [
-      "'self'", 
-      'https://integrations.etrusted.com'
-    ]
+      "'self'",
+      'https://integrations.etrusted.com',
+    ],
   });
 
-  // Add external resources to CSP
+  // script-src and script-src-elem are set in createContentSecurityPolicy above (incl. GTM, GA, Trustpilot, eTrusted, Zendesk)
   let header = baseHeader;
-  
-  // Add script-src for widget scripts
-  // Zendesk: Allows loading the snippet.js script from zdassets.com
-  const scriptSrcMatch = /script-src[^;]+/.exec(baseHeader);
-  if (scriptSrcMatch) {
-    header = header.replace(
-      /(script-src[^;]+)/,
-      `$1 https://widget.trustpilot.com https://integrations.etrusted.com https://static.zdassets.com https://*.zdassets.com`
-    );
-  } else {
-    // Extract default-src values (without the directive name) to reuse in script-src
-    const defaultSrcMatch = baseHeader.match(/default-src\s+([^;]+)/);
-    const defaultSrcValues = defaultSrcMatch ? defaultSrcMatch[1] : "'self'";
-    header = header.replace(
-      /(default-src[^;]+)/,
-      `$1; script-src ${defaultSrcValues} https://widget.trustpilot.com https://integrations.etrusted.com https://static.zdassets.com https://*.zdassets.com`
-    );
-  }
-  
+
   // Add style-src for Google Fonts, eTrusted widget, and Zendesk
   // Zendesk: Allows loading widget styles from zdassets.com
   const styleSrcMatch = /style-src[^;]+/.exec(header);
