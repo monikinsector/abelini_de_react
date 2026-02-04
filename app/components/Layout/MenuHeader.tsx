@@ -22,14 +22,38 @@ function MenuHeader({ globalPhone }: Readonly<{ globalPhone: string }>) {
   const [isNavbarStuck, setIsNavbarStuck] = useState(false);
 
   const headerLinks = [
-    "Engagement Rings",
-    "Wedding & Eternity Rings",
-    "Diamond Rings",
-    "Earrings",
-    "Necklaces",
-    "Bracelets",
-    "QuickShip",
-    "Inspiration"
+    {
+      name: "Engagement Rings",
+      link: "/engagement-rings",
+    },
+    {
+      name: "Wedding & Eternity Rings",
+      link: "/wedding-rings",
+    },
+    {
+      name: "Diamond Rings",
+      link: "/diamond-rings",
+    },
+    {
+      name: "Earrings",
+      link: "/earrings",
+    },
+    {
+      name: "Necklaces",
+      link: "/pendants",
+    },
+    {
+      name: "Bracelets",
+      link: "/bracelets",
+    },
+    {
+      name: "QuickShip",
+      link: "/ready-to-deliver",
+    },
+    {
+      name: "Inspiration",
+      link: "#",
+    }
   ]
 
   // Detect when navbar becomes stuck (fixed to top)
@@ -67,19 +91,19 @@ function MenuHeader({ globalPhone }: Readonly<{ globalPhone: string }>) {
 
           {isNavbarStuck &&
             <li className="flex items-center gap-4">
-              <TopbarIconContent data={["Phone", "Location", "Abelini"]} isDesktop={false} phone={globalPhone} />
+              <TopbarIconContent data={["Chat", "Location", "Abelini"]} isDesktop={false} phone={globalPhone} />
             </li>
           }
           {headerLinks.map((item, index) => {
             return (
-              <button key={item} className="mx-auto group" onMouseLeave={() => setHoverEntered("")}>
-                <li onMouseEnter={() => setHoverEntered(item)} className={
+              <Link key={item.name} to={item.link} className="mx-auto group" onMouseLeave={() => setHoverEntered("")}>
+                <li onMouseEnter={() => setHoverEntered(item.name)} className={
                   cn(
                     'px-4 h-full text-[1rem] py-5 text-wrap whitespace-nowrap  border-b-2 border-b-white hover:border-b-2 hover:border-b-yellow-500 tracking-wide cursor-pointer mb-0',
                     isNavbarStuck ? "px-2" : "px-3"
                   )
-                }>{item}</li>
-                {hoverEntered == item &&
+                }>{item.name}</li>
+                {hoverEntered == item.name &&
                   <div
                     className={`
                   absolute z-30 left-0 top-full w-full min-h-[50vh]
@@ -89,12 +113,12 @@ function MenuHeader({ globalPhone }: Readonly<{ globalPhone: string }>) {
                 `}
                   >
                     <MenuDropdown
-                      {...dataForNavigation[item]}
+                      {...dataForNavigation[item.name]}
                       selectedLink={hoverEntered}
                     />
                   </div>
                 }
-              </button>
+              </Link>
             )
           })}
           {/* Icons shown when navbar is Sticked */}
@@ -132,7 +156,7 @@ function MenuHeader({ globalPhone }: Readonly<{ globalPhone: string }>) {
 
       {/* Mobile navigation */}
       <MobileHeaderNav
-        headerLinks={headerLinks}
+        headerLinks={headerLinks.map((item) => item.name)}
         isOpen={isMobileMenuOpen}
         onToggle={() => setIsMobileMenuOpen((prev) => !prev)}
         onClose={() => setIsMobileMenuOpen(false)}
@@ -205,7 +229,7 @@ function MobileHeaderNav({
           <Image
             src="/assets/images/icons/menu.svg"
             alt="Abelini"
-            className="mx-auto h-6 w-auto"
+            className="mx-auto h-8 w-auto"
           />
         </button>
 
@@ -282,7 +306,7 @@ function MobileHeaderNav({
               key={item.label}
               className="flex flex-col items-center gap-1 p-2 hover:bg-gray-50 rounded-lg transition-colors"
             >
-              <Image src={item.icon} alt={item.label} width={24} />
+              <Image src={item.icon} alt={item.label} width={20} />
               <span className="text-xs text-gray-600">{item.label}</span>
             </button>
           ))}
@@ -350,19 +374,19 @@ function MobileHeaderNav({
           <div className="bg-gray-50 px-4 py-5 border-b border-gray-100">
             <div className="space-y-3 mb-4">
               <div className="flex items-center gap-3">
-                <Image src="/assets/images/icons/phone.svg" alt="Phone" width={16} height={16} />
+                <Image src="/assets/images/icons/phone.svg" alt="Phone" width={20} height={20} />
                 <Link to="tel:+442038051270" className="text-sm text-gray-800 hover:text-gray-600 transition-colors">
                   +44 (0) 2038051270
                 </Link>
               </div>
               <div className="flex items-center gap-3">
-                <Image src="/assets/images/icons/email.svg" alt="Email" width={16} height={16} />
+                <Image src="/assets/images/icons/email.svg" alt="Email" width={20} height={20} />
                 <Link to="mailto:sales@abelini.com" className="text-sm text-gray-800 hover:text-gray-600 transition-colors">
-                  sales@abelini.com
+                  [email protected]
                 </Link>
               </div>
               <div className="flex items-center gap-3">
-                <Image src="/assets/images/icons/chat.svg" alt="Chat" width={16} height={16} />
+                <Image src="/assets/images/icons/chat.svg" alt="Chat" width={20} height={20} />
                 <button className="text-sm text-gray-800 hover:text-gray-600 transition-colors text-left">
                   LIVE CHAT
                 </button>
@@ -410,6 +434,7 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
   const returnAppropriateComponent = (
     type: HeaderTypes,
     data?: HeaderItemData,
+    sm: boolean = false
   ) => {
     switch (type) {
       case "heading": {
@@ -421,7 +446,7 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
         return (data?.links ?? []).map((d: HeaderLink, ixs: number) => {
           return (
             <Link key={d.name} to={d.link} className="flex items-center gap-2 py-[6px] ">
-              <Image src={d.image} alt={d.name} width={31} height={30} />
+              <Image src={d.image} alt={d.name} width={26} />
               <h3 className="text-p-14 font-regular text-muted">{d.name}</h3>
             </Link>
           )
@@ -456,13 +481,13 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
       case "break":
         return (
           <div>
-            <br />
+            {!sm && <br />}
             <br />
           </div>
         )
       case "button": {
         const { text, theme } = data as { text: string, theme: string };
-        return <button className={`${theme} mt-2`}>{text}</button>;
+        return <button className={`${theme} mt-2 float-left`}>{text}</button>;
       }
       default: {
         return "";
@@ -487,8 +512,8 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
               borderLeft: index >= leftBorderFromIndex ? "1px solid #dee2e6" : ""
             }}>
               {(safeData[item] ?? []).map((d: HeaderItem, idx: number) => {
-                const { type, data } = d;
-                return returnAppropriateComponent(type, data);
+                const { type, data, sm } = d;
+                return returnAppropriateComponent(type, data, sm);
               })}
             </div>
           )
