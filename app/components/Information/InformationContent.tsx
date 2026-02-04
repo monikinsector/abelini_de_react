@@ -1,3 +1,5 @@
+import Breadcrumb, { type BreadcrumbItem } from '~/components/Information/InformationBreadcrumb';
+
 interface InformationContentProps {
   page: {
     title: string;
@@ -11,12 +13,13 @@ interface InformationContentProps {
  */
 export function InformationContent({page}: Readonly<InformationContentProps>) {
   const {title, body} = page;
-
+  const breadcrumbItems: BreadcrumbItem[] = [
+      {label: 'Home', href: '/'},
+      {label: title, href: `/blog/${title}`},
+    ];
   return (
-    <div className="page">
-      <header>
-        <h1>{title}</h1>
-      </header>
+   <div className="page">
+      <Breadcrumb items={breadcrumbItems} />
       <main dangerouslySetInnerHTML={{__html: body}} />
     </div>
   );

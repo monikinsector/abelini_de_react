@@ -14,113 +14,81 @@ export default async function handleRequest(
   reactRouterContext: EntryContext,
   context: HydrogenRouterContextProvider,
 ) {
-  const {nonce, header: baseHeader, NonceProvider} = createContentSecurityPolicy({
+  const isProd = context.env.NODE_ENV === 'production';
+
+  const {nonce, header, NonceProvider} = createContentSecurityPolicy({
     shop: {
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
     },
-    scriptSrc: [ 
+
+    defaultSrc: ["'self'"],
+
+    scriptSrc: [
       "'self'",
       "'unsafe-inline'",
-      'https://www.googletagmanager.com',
-      'https://www.google-analytics.com'
+      'https://cdn.shopify.com',
+      'https://*.shopify.com',
+      'https://*.googletagmanager.com',
+      'https://*.google-analytics.com',
+      'https://widget.trustpilot.com',
+      'https://integrations.etrusted.com',
+      'https://static.zdassets.com',
+      'https://*.zdassets.com',
     ],
+
+    styleSrc: [
+      "'self'",
+      "'unsafe-inline'",
+      'https://cdn.shopify.com',
+      'https://fonts.googleapis.com',
+      'https://fonts.gstatic.com',
+      'https://integrations.etrusted.com',
+      'https://*.zdassets.com',
+    ],
+
+    fontSrc: [
+      "'self'",
+      'https://fonts.gstatic.com',
+      'https://cdn.shopify.com',
+    ],
+
     imgSrc: [
-      "'self'", 
-      'https://integrations.etrusted.com'
-    ]
+      "'self'",
+      'https://cdn.shopify.com',
+      'https://*.cdninstagram.com',
+      'https://*.fbcdn.net',
+      'https://images.weserv.nl',
+      'data:',
+    ],
+
+    connectSrc: [
+      "'self'",
+      'https://monorail-edge.shopifysvc.com',
+      'https://widget.trustpilot.com',
+      'https://integrations.etrusted.com',
+      'https://*.zendesk.com',
+      'https://*.zdassets.com',
+      'https://*.zopim.com',
+      'wss://*.zopim.com',
+      'wss://widget-mediator.zopim.com',
+      'https://instafeed.nfcube.com',
+      ...(!isProd
+        ? [
+            'http://localhost:*',
+            'ws://localhost:*',
+            'ws://127.0.0.1:*',
+          ]
+        : []),
+    ],
+
+    frameSrc: [
+      "'self'",
+      'https://widget.trustpilot.com',
+      'https://*.zendesk.com',
+      'https://*.zdassets.com',
+    ],
   });
-
-  // Add external resources to CSP
-  let header = baseHeader;
-  
-  // Add script-src for widget scripts
-  // Zendesk: Allows loading the snippet.js script from zdassets.com
-  const scriptSrcMatch = /script-src[^;]+/.exec(baseHeader);
-  if (scriptSrcMatch) {
-    header = header.replace(
-      /(script-src[^;]+)/,
-      `$1 https://widget.trustpilot.com https://integrations.etrusted.com https://static.zdassets.com https://*.zdassets.com`
-    );
-  } else {
-    // Extract default-src values (without the directive name) to reuse in script-src
-    const defaultSrcMatch = baseHeader.match(/default-src\s+([^;]+)/);
-    const defaultSrcValues = defaultSrcMatch ? defaultSrcMatch[1] : "'self'";
-    header = header.replace(
-      /(default-src[^;]+)/,
-      `$1; script-src ${defaultSrcValues} https://widget.trustpilot.com https://integrations.etrusted.com https://static.zdassets.com https://*.zdassets.com`
-    );
-  }
-  
-  // Add style-src for Google Fonts, eTrusted widget, and Zendesk
-  // Zendesk: Allows loading widget styles from zdassets.com
-  const styleSrcMatch = /style-src[^;]+/.exec(header);
-  if (styleSrcMatch) {
-    header = header.replace(
-      /(style-src[^;]+)/,
-      `$1 https://fonts.googleapis.com https://fonts.gstatic.com https://integrations.etrusted.com https://*.zdassets.com`
-    );
-  } else {
-    header = header + `; style-src 'self' 'unsafe-inline' https://cdn.shopify.com https://fonts.googleapis.com https://fonts.gstatic.com https://integrations.etrusted.com https://*.zdassets.com http://localhost:* https://abelini-de-5e4c9d5a438332d59249.o2.myshopify.dev`;
-  }
-  
-  // Add font-src for Google Fonts
-  const fontSrcMatch = /font-src[^;]+/.exec(header);
-  if (fontSrcMatch) {
-    header = header.replace(
-      /(font-src[^;]+)/,
-      `$1 https://fonts.gstatic.com`
-    );
-  } else {
-    header = header + `; font-src 'self' https://fonts.gstatic.com https://cdn.shopify.com`;
-  }
-  
-  // Add connect-src for widget API calls and WebSocket connections
-  // Zendesk: Allows API calls to zendesk.com, zdassets.com, and WebSocket connections to zopim.com
-  // Required for chat widget to establish real-time connections
-  const connectSrcMatch = /connect-src[^;]+/.exec(header);
-  if (connectSrcMatch) {
-    header = header.replace(
-      /(connect-src[^;]+)/,
-      `$1 https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com https://instafeed.nfcube.com https://erp.abelini.com`
-    );
-  } else {
-    header = header + `; connect-src 'self' https://cdn.shopify.com/ https://monorail-edge.shopifysvc.com https://widget.trustpilot.com https://integrations.etrusted.com https://*.zendesk.com https://*.zdassets.com https://*.zopim.com wss://*.zopim.com wss://widget-mediator.zopim.com http://localhost:* ws://localhost:* ws://127.0.0.1:* ws://*.tryhydrogen.dev:* https://instafeed.nfcube.com https://abelini-de-5e4c9d5a438332d59249.o2.myshopify.dev`;
-
-  }
-
-  const imgSrcMatch = /img-src[^;]+/.exec(header);
-  const EXTRA_IMG_SRCS = [
-    'https://cdn.shopify.com',
-    'https://*.cdninstagram.com',
-    'https://*.fbcdn.net',
-    'https://images.weserv.nl',
-    'data:',
-    'blob:',
-  ];
-  if (imgSrcMatch) {
-    header = header.replace(
-      /(img-src[^;]+)/,
-      `$1 ${EXTRA_IMG_SRCS.join(' ')}`
-    );
-  } else {
-    header = header + `; img-src 'self' https://cdn.shopify.com/ https://*.cdninstagram.com https://*.fbcdn.net https://images.weserv.nl data:`;
-  }
-  
-  header = header.replace(/;;+/g, ';');
-  
-  
-  // Add frame-src for Trustpilot and Zendesk iframes
-  // Zendesk: Allows embedding the chat widget iframe from zendesk.com and zdassets.com
-  const frameSrcMatch = /frame-src[^;]+/.exec(header);
-  if (frameSrcMatch) {
-    header = header.replace(
-      /(frame-src[^;]+)/,
-      `$1 https://widget.trustpilot.com https://*.zendesk.com https://*.zdassets.com`
-    );
-  } else {
-    header = header + `; frame-src 'self' https://widget.trustpilot.com https://*.zendesk.com https://*.zdassets.com`;
-  }
 
   const body = await renderToReadableStream(
     <NonceProvider>

@@ -8,7 +8,6 @@ import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedRes
 import { ArticleItem } from '~/components/Blog/ArticleItem';
 import type { ArticleItemFragment } from 'storefrontapi.generated';
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
-import { breadcrumbs } from '~/components/Category/Data/category.data';
 
 export const meta: Route.MetaFunction = ({ data }: { data: Route.LoaderData }) => {
   if (!data) return [{ title: 'Abelini | Blog' }];
@@ -340,6 +339,10 @@ const ARTICLE_QUERY = `#graphql
           }
         }
         summary :excerpt
+        quicklinks : metafield(namespace: "custom", key: "quicklinks") {
+          type
+          value
+        }
         relatedArticles: metafield(namespace:"custom", key:"related_articles") {
           value 
         }

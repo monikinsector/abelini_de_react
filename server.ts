@@ -4,6 +4,23 @@ import {createRequestHandler} from '@shopify/hydrogen/oxygen';
 import {createHydrogenRouterContext} from '~/lib/context';
 
 /**
+ * Serialize error for logging (message, stack, cause) so staging logs show the real failure.
+ */
+function formatErrorForLog(error: unknown): string {
+  if (error instanceof Error) {
+    const cause = error.cause instanceof Error ? formatErrorForLog(error.cause) : String(error.cause);
+    return [
+      `[${error.name}] ${error.message}`,
+      error.stack ?? '(no stack)',
+      cause ? `Cause: ${cause}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  return String(error);
+}
+
+/**
  * Export a fetch handler in module format.
  */
 export default {
@@ -22,13 +39,18 @@ export default {
       /**
        * Create a Remix request handler and pass
        * Hydrogen's Storefront client to the loader context.
+       * Use env.NODE_ENV on Oxygen; fallback to process.env for local.
+       * Normalize build: some bundlers (e.g. Oxygen worker) expose the server build as default export.
        */
-      const handleRequest = createRequestHandler({
-        // eslint-disable-next-line import/no-unresolved
-        build: await import('virtual:react-router/server-build'),
-        mode: process.env.NODE_ENV,
-        getLoadContext: () => hydrogenContext,
-      });
+      const mode =
+        (env as Env & {NODE_ENV?: string}).NODE_ENV ?? process.env.NODE_ENV;
+        const build = await import('virtual:react-router/server-build');
+        
+        const handleRequest = createRequestHandler({
+          build,
+          mode,
+          getLoadContext: () => hydrogenContext,
+        });
 
       const response = await handleRequest(request);
 
@@ -54,8 +76,18 @@ export default {
 
       return response;
     } catch (error) {
-      console.error('[Hydrogen server error]', error);
-      return new Response('An unexpected error occurred testing', {status: 500});
+      // Log full details so staging logs (Oxygen dashboard / Cloudflare) show the real error
+      const errorDetail = formatErrorForLog(error);
+      console.error('[Hydrogen server error]', errorDetail);
+      console.error('[Hydrogen server error] Request:', request.method, request.url);
+
+      // Optional: set DEBUG_SERVER_ERROR=1 on staging to see error message in response (do not use in production)
+      const debugErrors = (env as Env & {DEBUG_SERVER_ERROR?: string}).DEBUG_SERVER_ERROR;
+      const showErrorInResponse = debugErrors === '1' || debugErrors === 'true';
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const body = showErrorInResponse ? `Server error: ${errorMessage}` : 'An unexpected error occurred.';
+
+      return new Response(body, {status: 500});
     }
   },
 };

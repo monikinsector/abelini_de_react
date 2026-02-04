@@ -1,6 +1,7 @@
 import { Image } from "@shopify/hydrogen";
 import { Link } from "react-router";
 import { storeLocations } from "./Data/homepage.data";
+import { commonText } from "./Data/common.data";
 
 const OurStores = () => {
   
@@ -8,9 +9,9 @@ const OurStores = () => {
     <section className="flex flex-col justify-center items-center bg-bg-primary">
       <div className="container lg:px-6 px-4 my-10 flex flex-col items-center">
         <div className="flex justify-center flex-col items-center w-full lg:w-10/12 mb-12">
-          <h2 className="lg:text-h2 text-h2-m lg:leading-h2 leading-h2-m font-bold text-primary mb-4 tracking-wider">Our Stores</h2>
+          <h2 className="lg:text-h2 text-h2-m lg:leading-h2 leading-h2-m font-bold text-primary mb-4 tracking-wider">{commonText.textOurStores}</h2>
           <p className="text-p-14 font-light tracking-wider text-center">
-            Across our global showrooms, Abelini's experts guide you in finding or designing jewellery that reflects your story — crafted with precision,integrity, and lasting beauty at an exceptional value.
+            {commonText.textOurStoresParagraph}
           </p>
         </div>
         <div className="mx-auto">
