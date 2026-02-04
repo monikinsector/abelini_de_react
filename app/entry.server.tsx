@@ -19,6 +19,10 @@ export default async function handleRequest(
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
     },
+    defaultSrc: [
+      "'self'",
+      'https://cdn.shopify.com',
+    ],
     scriptSrc: [
       "'self'",
       "'unsafe-inline'",
@@ -56,6 +60,11 @@ export default async function handleRequest(
     imgSrc: [
       "'self'",
       'https://integrations.etrusted.com',
+    ],
+    mediaSrc: [
+      "'self'",
+      'https://static.zdassets.com',
+      'https://*.zdassets.com',
     ],
   });
 
