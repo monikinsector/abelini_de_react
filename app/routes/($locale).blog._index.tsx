@@ -47,7 +47,17 @@ async function loadCriticalData({ context, request }: Route.LoaderArgs) {
     }),
   ]);
 
-  return { blogs, articles };
+  // 🔽 SORT BY custom.date DESC
+  const sortedArticles = {
+    ...articles,
+    nodes: [...articles.nodes].sort((a, b) => {
+      const dateA = new Date(a.date?.value ?? 0).getTime();
+      const dateB = new Date(b.date?.value ?? 0).getTime();
+      return dateB - dateA;
+    }),
+  };
+
+  return { blogs, articles : sortedArticles};
 }
 
 /**
