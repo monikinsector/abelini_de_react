@@ -1,6 +1,6 @@
 import { Image } from '@shopify/hydrogen';
 import { Link } from 'react-router';
-import { supportIcons } from './Data/homepage.data';
+import { supportIcons, whyAbeliniText } from './Data/homepage.data';
 
 
 const SupportIcons = () => {
@@ -43,8 +43,8 @@ export default function RichText() {
           <section className="flex flex-col">
             <div className="flex flex-col container-fluid px-4 my-6">
               <div className="text-center flex flex-col items-center">
-                  <h2 className="flex capitalize lg:text-h2 text-h2-m lg:leading-h2 leading-h2-m font-bold text-primary my-4 tracking-wider flex justify-center lg:w-[50%] w-full">Why Abelini</h2>
-                  <p className="mb-4 text-p-14 font-light text-primary tracking-wider lg:w-[50%] w-full">It's easy to lose sight of what value really means. If your opinion of value is like ours and is about getting more and paying less, then you're in the right place. By buying directly from manufacturers online, it can save up to 70% compare to high street jewellers. We pride ourselves on offering enduring quality at fair prices; shopping is just better that way, isn't it?
+                  <h2 className="flex capitalize lg:text-h2 text-h2-m lg:leading-h2 leading-h2-m font-bold text-primary my-4 tracking-wider flex justify-center lg:w-[50%] w-full">{whyAbeliniText.textWhyAbelini}</h2>
+                  <p className="mb-4 text-p-14 font-light text-primary tracking-wider lg:w-[50%] w-full">{whyAbeliniText.textWhyAbeliniParagraph}
                   </p>
                   <Link to="/about-us" className="flex items-center">
                       <p className="text-p-14 font-light text-primary tracking-wider mb-4">Learn more</p>

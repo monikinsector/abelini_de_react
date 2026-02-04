@@ -390,3 +390,46 @@ export const bespokeImages: BespokeImage[] = [
     mobileImage: '/assets/images/mobile/home/bespoke_image_mobile_325x603.webp',
   },
 ];
+
+/**
+ * common text added to the home page section data
+ */
+
+export const abeliniOccasionText = {
+  textOurJewellery: 'OUR JEWELLERY',
+  textAbeliniFor: 'Abelini For',
+  textAnyOccasion: 'Any Occasion',
+  textMostLoved: 'Most Loved',
+  textMostLovedEngagementRings: 'Most Loved Engagement Rings',
+  textMostLovedLabGrownDiamonds: 'Most Loved Lab Grown Diamonds',
+  textMostLovedParagraph: 'Our engagement ring collection includes meticulously crafted, elegant rings that symbolize love and commitment. From classic solitaires to intricate halos and vintage-inspired pieces are made using high-quality materials like platinum, gold, diamonds and gemstones.',
+  textYoungWomanWearingJewelry: 'Young woman wearing jewelry',
+  textBlondeWomanWearingJewelry: 'Blonde woman wearing jewelry',
+  textLabGrownDiamondsJewellery: 'Lab Grown Diamonds Jewellery',
+  textInTrend: 'In Trend',
+  textLabGrownDiamondsParagraph: 'Embrace Brilliant Savings with Trending Lab Grown Diamond Jewellery! Enjoy the allure of natural diamonds at a fraction of the cost. Our collection offers captivating beauty, allowing you to achieve a bigger, impressive look.',
+}
+
+export const bespokeText = {
+  textBespokeImage: 'Bespoke Image',
+  textCreateYourOwnDesign: 'CREATE YOUR OWN DESIGN',
+  textBespokeDesignService: 'Bespoke Design Service',
+  textBespokeDesignServiceParagraph: 'ABELINI Jewellery can transform the latest trends and preferences of style into bespoke jewellery through exquisite design. So if you are looking for a unique design that has been made for you, ABELINI will make your dream a reality.',
+  textRequestBespokeDesign: 'Request Bespoke Design',
+}
+
+export const bookAppointmentText = {
+  textStepIntoLuxury: 'Step Into Luxury – Our New Jewellery Store Is Now Open',
+  textStepIntoLuxuryParagraph: 'Step into luxury with our new jewellery store, now open in the heart of London. Experience the finest selection of fine jewellery, diamonds, and precious stones.',
+  textBookAppointmentNow: 'Book an appointment now',
+}
+
+export const spotlightText = {
+  textWhereDoTheyMentionUs: 'WHERE DO THEY MENTION US?',
+  textAbeliniInTheSpotlight: 'Abelini In The Spotlight',
+}
+
+export const whyAbeliniText = {
+  textWhyAbelini: 'Why Abelini',
+  textWhyAbeliniParagraph: "It's easy to lose sight of what value really means. If your opinion of value is like ours and is about getting more and paying less, then you're in the right place. By buying directly from manufacturers online, it can save up to 70% compare to high street jewellers. We pride ourselves on offering enduring quality at fair prices; shopping is just better that way, isn't it?",
+}
