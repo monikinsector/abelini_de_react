@@ -40,23 +40,15 @@ export default {
        * Create a Remix request handler and pass
        * Hydrogen's Storefront client to the loader context.
        * Use env.NODE_ENV on Oxygen; fallback to process.env for local.
-       * Normalize build: some bundlers (e.g. Oxygen worker) expose the server build as default export.
        */
       const mode =
         (env as Env & {NODE_ENV?: string}).NODE_ENV ?? process.env.NODE_ENV;
-        const build = await import('virtual:react-router/server-build');
-
-        // Debug logging
-        console.log('[DEBUG] Mode:', mode);
-        console.log('[DEBUG] Build loaded:', !!build);
-        console.log('[DEBUG] Routes:', build?.routes ? Object.keys(build.routes) : 'NO ROUTES');
-        console.log('[DEBUG] Entry:', build?.entry);
-        
-        const handleRequest = createRequestHandler({
-          build,
-          mode,
-          getLoadContext: () => hydrogenContext,
-        });
+      const handleRequest = createRequestHandler({
+        // eslint-disable-next-line import/no-unresolved
+        build: await import('virtual:react-router/server-build'),
+        mode,
+        getLoadContext: () => hydrogenContext,
+      });
 
       const response = await handleRequest(request);
 
