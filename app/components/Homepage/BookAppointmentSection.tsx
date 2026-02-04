@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image } from '@shopify/hydrogen';
 import { Link } from 'react-router';
+import { bookAppointmentText } from './Data/homepage.data';
 
 const BookAppointmentSection = () => {
 
@@ -24,16 +25,15 @@ const BookAppointmentSection = () => {
           <div className="lg:col-span-5 col-span-1 flex flex-col justify-center lg:px-6 px-4">
 
               <h3 className="lg:text-h3 text-h3-m lg:leading-h3 leading-h3-m font-bold text-primary my-4 tracking-wider flex justify-left">
-                Step Into Luxury – Our New Jewellery Store Is Now Open
+                {bookAppointmentText.textStepIntoLuxury}
               </h3>
 
               <p className="text-p-13 font-light text-primary mb-4 tracking-wider">
-                Step into luxury with our new jewellery store, now open in the heart of London.
-                Experience the finest selection of fine jewellery, diamonds, and precious stones.
+                {bookAppointmentText.textStepIntoLuxuryParagraph}
               </p>
 
               <Link to="/book-appointment" className="mb-4 btn-transparent lg:w-fit w-full flex justify-center">
-                Book an appointment now
+                {bookAppointmentText.textBookAppointmentNow}
               </Link>
 
           </div>
