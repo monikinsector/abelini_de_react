@@ -62,21 +62,11 @@ function DeleteConfirmModal({
       className={`fixed inset-0 z-150 flex items-center justify-center bg-black/60 transition-opacity duration-300 ${
         isAnimating ? 'opacity-100' : 'opacity-0'
       }`}
-      role='button'
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          onClose();
-        }
-      }}
     >
       <div
         className={`bg-white rounded-3xl shadow-lg p-8 max-w-md w-full mx-4 relative transform transition-all duration-300 ${
           isAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
-        role='button'
-        tabIndex={1}
-        onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
@@ -104,6 +94,9 @@ function DeleteConfirmModal({
                 type="submit"
                 className="btn-white !py-2"
                 disabled={isLoading}
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
               >
                 {isLoading ? loadingLabel : confirmLabel}
               </button>

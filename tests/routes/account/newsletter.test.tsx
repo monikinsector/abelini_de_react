@@ -63,7 +63,7 @@ describe('Newsletter loader', () => {
           }),
         },
       },
-      request: createRequest('http://test/account/newsletter'),
+      request: createRequest('https://test/account/newsletter'),
     });
     expect(result).toEqual({ marketingState: 'SUBSCRIBED' });
   });
@@ -79,7 +79,7 @@ describe('Newsletter loader', () => {
           }),
         },
       },
-      request: createRequest('http://test/account/newsletter'),
+      request: createRequest('https://test/account/newsletter'),
     });
     expect(result).toEqual({ marketingState: undefined });
   });
@@ -93,7 +93,7 @@ describe('Newsletter loader', () => {
           query: jest.fn().mockResolvedValue({ data: null }),
         },
       },
-      request: createRequest('http://test/account/newsletter'),
+      request: createRequest('https://test/account/newsletter'),
     });
     expect(result).toEqual({ marketingState: undefined });
   });
@@ -105,7 +105,7 @@ describe('Newsletter action', () => {
     const formData = new FormData();
     formData.set('subscribe', 'true');
     const result = await action({
-      request: createRequest('http://test/account/newsletter', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/newsletter', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({}),
@@ -123,7 +123,7 @@ describe('Newsletter action', () => {
     const formData = new FormData();
     formData.set('subscribe', 'false');
     const result = await action({
-      request: createRequest('http://test/account/newsletter', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/newsletter', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({}),
@@ -142,7 +142,7 @@ describe('Newsletter action', () => {
     const formData = new FormData();
     formData.set('subscribe', 'false');
     await action({
-      request: createRequest('http://test/account/newsletter', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/newsletter', { method: 'POST', body: formData }),
       context: { customerAccount: { mutate } },
     });
     expect(mutate).toHaveBeenCalledWith(expect.stringContaining('customerEmailMarketingUnsubscribe'));
@@ -154,7 +154,7 @@ describe('Newsletter action', () => {
     const formData = new FormData();
     formData.set('subscribe', 'true');
     await action({
-      request: createRequest('http://test/account/newsletter', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/newsletter', { method: 'POST', body: formData }),
       context: { customerAccount: { mutate } },
     });
     expect(mutate).toHaveBeenCalledWith(expect.stringContaining('customerEmailMarketingSubscribe'));

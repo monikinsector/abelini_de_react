@@ -59,7 +59,7 @@ describe('Orders loader', () => {
   it('returns error when query has errors', async () => {
     const loader = OrdersRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
-      request: createRequest('http://test/account/orders'),
+      request: createRequest('https://test/account/orders'),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({ errors: [{ message: 'GraphQL error' }] }),
@@ -88,7 +88,7 @@ describe('Orders loader', () => {
     const pageInfo = { hasNextPage: true, endCursor: 'cursor123' };
     const loader = OrdersRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
-      request: createRequest('http://test/account/orders'),
+      request: createRequest('https://test/account/orders'),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({
@@ -112,7 +112,7 @@ describe('Orders loader', () => {
     });
     const loader = OrdersRoute.loader as (args: any) => Promise<any>;
     await loader({
-      request: createRequest('http://test/account/orders?cursor=abc123'),
+      request: createRequest('https://test/account/orders?cursor=abc123'),
       context: { customerAccount: { query: queryMock } },
     });
     expect(queryMock).toHaveBeenCalledWith(
@@ -129,7 +129,7 @@ describe('Orders loader', () => {
     });
     const loader = OrdersRoute.loader as (args: any) => Promise<any>;
     await loader({
-      request: createRequest('http://test/account/orders'),
+      request: createRequest('https://test/account/orders'),
       context: { customerAccount: { query: queryMock } },
     });
     expect(queryMock).toHaveBeenCalledWith(
@@ -143,7 +143,7 @@ describe('Orders loader', () => {
   it('returns empty orders and null pageInfo when customer orders missing', async () => {
     const loader = OrdersRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
-      request: createRequest('http://test/account/orders'),
+      request: createRequest('https://test/account/orders'),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({ data: { customer: null } }),
