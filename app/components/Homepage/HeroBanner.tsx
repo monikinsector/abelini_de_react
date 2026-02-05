@@ -24,9 +24,9 @@ const HeroBanner = ({ data }: { data: HeroBannerProps | null | undefined }) => {
           <div className="flex justify-center items-center w-full col-span-3">
               <div className="flex flex-col items-center">
                   <h3 className="text-red-500 mb-[-36px] md:mb-[-56px]  text-[4rem] font-thin font-['Dancing_Script',serif]"><i>Sale</i></h3>
-                  <h5 className="text-[3rem] md:text-[4rem] font-regular font-['Cormorant_Garamond',serif] text-center">{main_title}</h5>
+                  <h5 className="text-[2.375rem] md:text-[4rem] font-regular font-['Cormorant_Garamond',serif] text-center">{main_title}</h5>
   
-                  <p className="text-muted font-thin tracking-wide text-center whitespace-pre-line">{content_under_title}</p>
+                  <p className="text-muted text-p-14 md:text-p-16 font-thin tracking-wide text-center whitespace-pre-line">{content_under_title}</p>
                   {/* <p className="text-muted font-thin tracking-wide text-center">Seen a better price? We will not just match it, we will beat it!</p> */}
   
               <div className="flex flex-wrap md:flex-row flex-col gap-4 mt-5">

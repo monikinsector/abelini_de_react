@@ -71,7 +71,7 @@ button.btn-black, a.btn-black {
     @apply bg-black text-white font-bold text-[1rem] py-3 px-8 border border-white rounded-[24px] cursor-pointer hover:bg-white hover:border-black hover:text-black transition-all duration-450;
 }
 button.btn-white, a.btn-white {
-    @apply bg-white text-black font-bold text-[1rem] py-2 px-16 border border-black rounded-[24px] cursor-pointer hover:bg-black hover:text-white transition-all duration-450;
+    @apply bg-white text-black font-bold text-[1rem] py-3 px-8 border border-black rounded-[24px] cursor-pointer hover:bg-black hover:text-white transition-all duration-450;
 }
 button.btn-transparent, a.btn-transparent {
     @apply bg-transparent text-black font-normal text-[14px] leading-[20px] py-3 px-8 border border-black rounded-[24px] cursor-pointer hover:bg-black hover:text-white transition-all duration-450;
@@ -89,9 +89,14 @@ button.theme_button_hmenu {
     @apply bg-black text-white font-bold text-[1rem] py-1 px-12 border border-black rounded-[24px] cursor-pointer hover:bg-transparent hover:text-black hover:border-black transition-all duration-450;
 }
 
+input.form-input, select.form-input {
+    @apply bg-white text-black text-[1rem] border border-gray-300 rounded-[24px] p-3;
+}
 input.input-border {
     @apply border border-quinary rounded-[24px] text-primary bg-white p-3 focus:outline-none;
 }
 
 
-
+.toast-success {
+    @apply text-[#155724] bg-[#d4edda] border-1 border-[#c3e6cb] rounded-[0.25rem] p-3 mb-4 text-[.8rem];
+}

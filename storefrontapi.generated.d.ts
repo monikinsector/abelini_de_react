@@ -1834,6 +1834,13 @@ interface GeneratedQueryTypes {
     return: MetaobjectQuery;
     variables: MetaobjectQueryVariables;
   };
+  '#graphql\n  query EmailAddressFields {\n  __type(name: "CustomerEmailAddress") {\n    fields {\n      name\n      description\n      type {\n        name\n        kind\n      }\n    }\n  }\n}\n\n': {
+    return: EmailAddressFieldsQuery;
+    variables: EmailAddressFieldsQueryVariables;
+  };
+  '#graphql\n  query Article(\n    $articleHandle: String!\n    $blogHandle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    blog(handle: $blogHandle) {\n      handle\n      articleByHandle(handle: $articleHandle) {\n        handle\n        title\n        contentHtml\n        publishedAt\n        author: authorV2 {\n          name\n        }\n        image {\n          id\n          altText\n          url\n          width\n          height\n        }\n        seo {\n          description\n          title\n        }\n      }\n    }\n  }\n': {
+    return: ArticleQuery;
+    variables: ArticleQueryVariables;
   '#graphql\n  query BlogsHandle(\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    blogs(first: 250) {\n      nodes {\n        title\n        handle\n        seo {\n          title\n          description\n        }\n      }\n    }\n  }\n': {
     return: BlogsHandleQuery;
     variables: BlogsHandleQueryVariables;

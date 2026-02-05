@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router'
 
 export type BreadcrumbItem = {
   label: string
@@ -58,14 +59,14 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({
               return (
                 <li key={idx} className={`${item.className ?? ''} inline-flex items-center`}>
                   {shouldRenderLink ? (
-                    <a
-                      href={item.href}
+                    <Link
+                      to={item.href || "/"}
                       aria-label={item.ariaLabel}
                       onClick={item.onClick}
                       className="text-[11.2px]"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   ) : (
                     <span aria-current={isLast ? 'page' : undefined} className="text-[11.2px] font-medium ">
                       {item.label}

@@ -81,7 +81,7 @@ export function links() {
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
+  const deferredData = await loadDeferredData(args);
 
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
@@ -122,6 +122,13 @@ export async function loader(args: Route.LoaderArgs) {
     )
   };
 
+  const {cart} = args.context;
+  const cartQuantity = await cart.get();
+  const totalCartQuantity = cartQuantity?.totalQuantity ?? 0;
+
+  
+
+
   return {
     ...deferredData,
     ...criticalData,
@@ -129,6 +136,7 @@ export async function loader(args: Route.LoaderArgs) {
     heroBanner,
     heroBannerId,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    totalCartQuantity: totalCartQuantity,
     // Zendesk Web Widget API key - accessed using bracket notation to handle optional env vars
     // @ts-expect-error - PUBLIC_ZENDESK_KEY may not be in the Env type definition
     zendeskKey: env['PUBLIC_ZENDESK_KEY'],
@@ -175,7 +183,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({context}: Route.LoaderArgs) {
+async function loadDeferredData({context}: Route.LoaderArgs) {
   const {storefront, customerAccount, cart} = context;
 
   // defer the footer query (below the fold)
@@ -191,9 +199,11 @@ function loadDeferredData({context}: Route.LoaderArgs) {
       console.error(error);
       return null;
     });
+    const isLoggedIn = await customerAccount.isLoggedIn();
+    // const customer = await customerAccount.handleAuthStatus()
   return {
     cart: cart.get(),
-    isLoggedIn: customerAccount.isLoggedIn(),
+    isLoggedIn: isLoggedIn,
     footer,
   };
 }

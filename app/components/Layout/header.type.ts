@@ -25,6 +25,7 @@ export interface HeaderItem {
     type: HeaderTypes;
     data?: HeaderItemData;
     text?: string; // Some heading types have text directly on the object
+    sm?: boolean;
 }
 
 export interface HeaderMainData {

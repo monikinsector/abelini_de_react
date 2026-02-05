@@ -80,7 +80,7 @@ export function SubMenuPanel({ isOpen, submenu, onBack, onClose }: Readonly<SubM
         to={item.link ?? "/"}
         target={isExternalLink ? "_blank" : undefined}
         rel={isExternalLink ? "noopener noreferrer" : undefined}
-        className="block px-6 py-5 text-sm font-medium tracking-wide text-gray-800 hover:bg-gray-50 transition-colors"
+        className="block px-6 py-5 text-sm font-medium tracking-wide text-gray-800 hover:bg-gray-50 transition-colors text-p-12"
       >
         {item.label}
       </Link>
@@ -97,7 +97,7 @@ export function SubMenuPanel({ isOpen, submenu, onBack, onClose }: Readonly<SubM
             onClick={() => toggleDropdown(item.label)}
             className="w-full flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition-colors text-left"
           >
-            <span className="text-sm font-medium tracking-wide text-gray-800">
+            <span className="text-sm font-medium tracking-wide text-gray-800 text-p-12">
               {item.label}
             </span>
             <div
@@ -127,20 +127,20 @@ export function SubMenuPanel({ isOpen, submenu, onBack, onClose }: Readonly<SubM
                   to={child.link ?? "/"}
                   target={isChildExternal ? "_blank" : undefined}
                   rel={isChildExternal ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-3 px-8 py-3 hover:bg-gray-100 transition-colors"
+                  className="flex items-center gap-3 px-8 py-1.5 hover:bg-gray-100 transition-colors"
                 >
                   {child.image ? (
                     <Image
                       src={child.image}
                       alt={child.label}
-                      width={24}
-                      height={24}
+                      width={20}
+                      height={20}
                       className="rounded"
                     />
                   ) : (
-                    <span className="text-lg">{child.icon}</span>
+                    <span className="text-lg ">{child.icon}</span>
                   )}
-                  <span className="text-sm text-gray-700">{child.label}</span>
+                  <span className="text-gray-700 text-p-12">{child.label}</span>
                 </Link>
               );
             })}

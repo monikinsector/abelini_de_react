@@ -34,6 +34,7 @@ const giveShapeDataForLinks = (shapes: string[], link: string) => {
 const giveMetalDataForLinks = (metals: string[], link: string) => {
   return metals.map((metal) => {
     const lowercaseMetal = metal.toLowerCase().replace(" ", "-");
+    
     // assets/images/header/metals/rose-gold.avif
     return {
       link: `/${link}/${lowercaseMetal}`,
@@ -62,10 +63,17 @@ const diamondTypeMap = {
 
 const giveDiamondDataForLinks = (diamonds: string[], link: string) => {
   return diamonds.map((diamond) => {
+    const diamondLinkToChange = {
+      "Diamond": "diamonds",
+      "Emerald": "emeralds",
+    }
     const lowercaseDiamond = diamond.toLowerCase().replace(" ", "-");
+    console.log("diamond", diamond)
+    const diamondLink = diamondLinkToChange[diamond as keyof typeof diamondLinkToChange] || lowercaseDiamond;
+    console.log("diamondLink", diamondLink)
     const image = `/assets/images/header/stoneType/${diamondTypeMap[diamond as keyof typeof diamondTypeMap]}.avif`;
     return {
-      link: `/${link}/${lowercaseDiamond}`,
+      link: `/${link}/${diamondLink}`,
       image,
       name: diamond,
     }
@@ -137,13 +145,6 @@ export const dataForNavigation: DataForNavigation = {
               { link: "/engagement-rings/aquamarine", "image": "/assets/images/header/aquamarine.avif", name: "Aquamarine Rings" },
             ]
           }
-        }, {
-          type: "button",
-          data: {
-            text: "All Engagement Rings",
-            theme: "theme_button_navbar",
-            link: "/engagement-rings/view-all"
-          }
         }
 
       ],
@@ -172,8 +173,6 @@ export const dataForNavigation: DataForNavigation = {
           data: {
             links: giveMetalDataForLinks(["Rose Gold", "White Gold", "Yellow Gold", "Platinum"], "engagement-rings")
           }
-        }, {
-          type: "break"
         },
         returnHeading("More Links"),
         {
@@ -372,14 +371,6 @@ export const dataForNavigation: DataForNavigation = {
               { name: "Halo Earrings", "image": "/assets/images/header/halo-earrings.avif", link: "/earrings/halo-earrings" },
             ]
           }
-        },
-        {
-          type: "button",
-          data: {
-            text: "All Earings",
-            theme: "theme_button_navbar",
-            link: "/earrings/view-all"
-          }
         }
       ],
       "cb-1": [
@@ -453,15 +444,7 @@ export const dataForNavigation: DataForNavigation = {
               { name: "Delicate Necklace", "image": "/assets/images/header/delicate-necklace.avif", link: "/pendants/delicate-pendants" },
             ]
           }
-        },
-        {
-          type: "button",
-          data: {
-            text: "All Earings",
-            theme: "theme_button_navbar",
-            link: "/pendants/view-all"
-          }
-        },
+        }
       ],
       "cb-1": [
         {
@@ -663,12 +646,12 @@ export const dataForNavigation: DataForNavigation = {
             links: [
               { name: "Engagement Rings Buying Guide", link: "/blog/engagement-rings-buying-guide" },
               { name: "Engagement Rings Trends", link: "/blog/engagement-ring-trends" },
-              { name: "Wedding Rings Buying Guide", link: "/blog/ultimate-guide-on-how-to-buy-wedding-ring" },
             ]
           }
         },
         {
-          type: "break"
+          type: "break",
+          sm: true
         },
         returnHeading("Wedding Rings"),
         {
@@ -681,7 +664,8 @@ export const dataForNavigation: DataForNavigation = {
           }
         },
         {
-          type: "break"
+          type: "break",
+          sm: true
         },
         returnHeading("Diamond Rings"),
         {
@@ -705,7 +689,8 @@ export const dataForNavigation: DataForNavigation = {
           }
         },
         {
-          type: "break"
+          type: "break",
+          sm: true
         },
         returnHeading("Necklaces"),
         {
@@ -718,14 +703,15 @@ export const dataForNavigation: DataForNavigation = {
           }
         },
         {
-          type: "break"
+          type: "break",
+          sm: true
         },
         returnHeading("Bracelets"),
         {
           type: "links_wo_image",
           data: {
             links: [
-              { name: "Necklace Buying Guide", link: "/blog/ultimate-guide-on-how-to-buy-a-bracelet" },
+              { name: "Diamond Bracelets Buying Guide", link: "/blog/ultimate-guide-on-how-to-buy-a-bracelet" },
               { name: "Diamond Bracelets Trends", link: "/blog/diamond-bracelet-trends" },
             ]
           }
@@ -739,7 +725,7 @@ export const dataForNavigation: DataForNavigation = {
               { link: "/ring-size-guide", name: "Ring Size Guide" },
               { link: "/necklace-size-guide", name: "Necklace Size Guide" },
               { link: "/blog/engagement-and-wedding-ring-resizing-guide", name: "Engagement And Wedding Rings Resizing" },
-              { link: "/blog/engagement-and-wedding-ring-resizing-guide", name: "Bracelet Size Guide" },
+              { link: "/bracelet-size-guide", name: "Bracelet Size Guide" },
             ]
           }
         }
@@ -759,7 +745,8 @@ export const dataForNavigation: DataForNavigation = {
           }
         },
         {
-          type: "break"
+          type: "break",
+          sm: true
         },
         returnHeading("Other Trends"),
         {
@@ -785,7 +772,6 @@ export const menuItems = [
     submenu: {
       title: "ENGAGEMENT RINGS",
       items: [
-        { label: "SHOP ALL ENGAGEMENT RINGS", type: "link", link: "/engagement-rings/view-all" },
         { label: "VIEW ALL ENGAGEMENT RINGS", type: "link", link: "/engagement-rings/view-all" },
         {
           label: "SHOP BY ENGAGEMENT RINGS",
@@ -935,9 +921,9 @@ export const menuItems = [
           type: "dropdown",
           children: [
             {
-              label: "Rose Gold",
-              image: "/assets/images/header/metals/rose-gold.avif",
-              link: "/engagement-rings/rose-gold",
+              label: "Platinum",
+              image: "/assets/images/header/metals/platinum.avif",
+              link: "/engagement-rings/platinum",
             },
             {
               label: "White Gold",
@@ -950,10 +936,12 @@ export const menuItems = [
               link: "/engagement-rings/yellow-gold",
             },
             {
-              label: "Platinum",
-              image: "/assets/images/header/metals/platinum.avif",
-              link: "/engagement-rings/platinum",
+              label: "Rose Gold",
+              image: "/assets/images/header/metals/rose-gold.avif",
+              link: "/engagement-rings/rose-gold",
             },
+            
+            
           ]
         },
         {
@@ -1022,16 +1010,31 @@ export const menuItems = [
           type: "dropdown",
           children: [
             {
-              label: "Ring Size Guide",
-              icon: "📏",
-              link: "/ring-size-guide",
-            },
-            {
-              label: "Care Instructions",
-              icon: "📋",
-              link: "/diamond-education",
-            },
-          ]
+                label: "Bespoke Engagement Rings",
+                link: "/custom-design"
+            },{
+                label: "Women's Engagement Rings",
+                link: "/engagement-rings/womens"
+            }, {
+                label: "Men's Engagement Rings",
+                link: "/engagement-rings/mens"
+            }, {
+                label: "1 Carat Engagement Rings",
+                link: "/engagement-rings/1-carat"
+            }, {
+                label: "1.5 Carat Engagement Rings",
+                link: "/engagement-rings/one-and-half-carat"
+            }, {
+                label: "2 Carat Engagement Rings",
+                link: "/engagement-rings/2-carat"
+            }, {
+                label: "3 Carat Engagement Rings",
+                link: "/engagement-rings/3-carat"
+            }, {
+                label: "5 Carat Engagement Rings",
+                link: "/engagement-rings/5-carat"
+            }
+        ]
         },
       ]
     }
