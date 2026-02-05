@@ -48,4 +48,11 @@ export const topbarIconContent = {
         mobileIcon: '/assets/images/icons/cart.svg',
         href: '/cart',
     },
+    "Chat": {
+        id: 7,
+        name: "Chat",
+        icon: '/assets/images/icons/chat_icon_plain.svg',
+        mobileIcon: '/assets/images/icons/chat_icon_plain.svg',
+        href: '/chat',
+    },
 }

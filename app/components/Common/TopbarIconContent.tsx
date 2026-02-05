@@ -2,7 +2,7 @@ import { topbarIconContent } from './common.data';
 import { Link, useLoaderData } from 'react-router';
 import { Image } from '@shopify/hydrogen';
 
-export type TopbarIconContentData = "Phone" | "Location" | "Abelini" | "Login" | "Wish List" | "Cart" | "Account";
+export type TopbarIconContentData = "Phone" | "Location" | "Abelini" | "Login" | "Wish List" | "Cart" | "Account" | "Chat";
 type TopbarIconContentProps = {
     data: TopbarIconContentData[];
     isDesktop: boolean;
