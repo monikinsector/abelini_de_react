@@ -100,7 +100,7 @@ describe('checkout_.wishlist loader', () => {
 describe('checkout_.wishlist action', () => {
   it('returns 405 for non-POST/DELETE methods', async () => {
     const context = createContext();
-    const request = createRequest('http://test', { method: 'GET' });
+    const request = createRequest('https://test', { method: 'GET' });
     const result = await WishlistRoute.action({ request, context } as any);
     expect(result).toEqual({ error: 'Method not allowed', status: 405 });
   });
@@ -120,7 +120,7 @@ describe('checkout_.wishlist action', () => {
     });
     const newItem = { variant_id: 'gid://shopify/ProductVariant/2', quantity: 1, properties: [] };
     const body = JSON.stringify(JSON.stringify([newItem]));
-    const request = createRequest('http://test', {
+    const request = createRequest('https://test', {
       method: 'POST',
       body,
       headers: { 'Content-Type': 'application/json' },
@@ -160,7 +160,7 @@ describe('checkout_.wishlist action', () => {
         },
       },
     });
-    const request = createRequest('http://test', {
+    const request = createRequest('https://test', {
       method: 'POST',
       body: 'not valid json',
       headers: { 'Content-Type': 'application/json' },
@@ -188,7 +188,7 @@ describe('checkout_.wishlist action', () => {
     });
     const formData = new FormData();
     formData.set('id', 'gid://shopify/ProductVariant/123');
-    const request = createRequest('http://test', { method: 'DELETE', body: formData });
+    const request = createRequest('https://test', { method: 'DELETE', body: formData });
     const result = await WishlistRoute.action({ request, context } as any);
     expect(result).toBeInstanceOf(Response);
     const res = result as Response;
