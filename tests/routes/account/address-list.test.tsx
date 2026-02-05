@@ -210,7 +210,7 @@ describe('Address List loader', () => {
 describe('Address List action', () => {
   const createRequest = (method: string, body?: FormData) => ({
     method,
-    url: 'http://test',
+    url: 'https://test',
     formData: () => Promise.resolve(body || new FormData()),
   });
 
