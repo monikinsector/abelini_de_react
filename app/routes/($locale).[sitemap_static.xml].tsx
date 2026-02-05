@@ -1,8 +1,9 @@
 import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import { fetchStaticSitemap, type ConfigEnv } from '~/services/sitemap.server';
+import type {Storefront} from '@shopify/hydrogen';
 
 export async function loader({context}: LoaderFunctionArgs) {
-  const {storefront} = context;
+  const {storefront} = context as {storefront: Storefront};
   
   try {
     // Get base URL from environment variables
