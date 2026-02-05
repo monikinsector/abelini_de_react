@@ -1,7 +1,7 @@
 import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import { fetchSitemap, type SwaggerEnv, type SitemapFormData } from '~/services/sitemap.server';
 
-export async function loader({params, context}: LoaderFunctionArgs) {
+export async function loader({context}: LoaderFunctionArgs) {
   try {
     // Get API_URL, API_AUTH & HANDLE  from environment variables
     const swaggerEnv: SwaggerEnv = {

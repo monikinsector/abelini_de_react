@@ -51,8 +51,8 @@ export async function subscribeToNewsletter(
         const result = await response.json() as ERPRawResponse;
 
         return {
-            success: result?.status === 'success' || result?.success === true,
-            message: result?.message || 'Subscription successful!',
+            success: result?.status === 'success' || false,
+            message: result?.message || '',
             email: payload?.email || '',
             sha256_email: result?.sha256_email || ''
         };

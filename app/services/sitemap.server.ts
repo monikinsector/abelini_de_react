@@ -21,6 +21,46 @@ export interface SitemapAPIResponse {
     xml: string;
 }
 
+// Shared pagination info used across all Shopify API queries
+interface PageInfo {
+    hasNextPage: boolean;
+    endCursor: string | null;
+}
+
+// Represents a single blog article
+interface Article {
+    handle: string;
+}
+
+// Represents a blog with its articles
+interface Blog {
+    handle: string;
+    articles: {
+        nodes: Article[]; // List of articles in this blog
+    };
+}
+
+// Response structure for fetching blogs from Shopify Storefront API
+interface BlogsQueryResponse {
+    blogs: {
+        nodes: Blog[]; // Array of blogs
+        pageInfo: PageInfo; // Pagination information
+    };
+}
+
+// Represents a single static page
+interface Page {
+    handle: string; 
+}
+
+// Response structure for fetching pages from Shopify Storefront API
+interface PagesQueryResponse {
+    pages: {
+        nodes: Page[]; // Array of pages
+        pageInfo: PageInfo; // Pagination information
+    };
+}
+
 /**
  * Service to handle Sitemap
  */
@@ -101,16 +141,16 @@ export async function fetchImageSitemap(
  * Service to handle Shopify Blog Sitemap
  */
 export async function fetchBlogSitemap(
-    storefront: any,
+    storefront: { query: (query: string, options: { variables: { cursor: string | null } }) => Promise<BlogsQueryResponse> },
     baseUrl: string
 ): Promise<string> {
-    let allBlogs: any[] = [];
+    const allBlogs: Blog[] = [];
     let hasNextPage = true;
     let cursor: string | null = null;
 
     // --- Fetch ALL Blogs ---
     while (hasNextPage) {
-        const { blogs }: any = await storefront.query(BLOGS_QUERY, {
+        const { blogs }: BlogsQueryResponse = await storefront.query(BLOGS_QUERY, {
             variables: { cursor },
         });
 
@@ -119,17 +159,19 @@ export async function fetchBlogSitemap(
         cursor = blogs.pageInfo.endCursor;
     }
 
-    // Generate XML ---
-    const urls = allBlogs.flatMap((blog) => {
-        if (blog.handle === 'customer-story') return '';
+    // --- Generate XML ---
+    const urls = allBlogs
+        .flatMap((blog) => {
+            if (blog.handle === 'customer-story') return [];
 
-        return blog.articles.nodes.map((article: any) => `
+            return blog.articles.nodes.map((article) => `
         <url>
             <loc>${baseUrl}/blog/${article.handle}</loc>
             <changefreq>hourly</changefreq>
             <priority>0.6</priority>
-        </url>`).join('');
-    }).join('');
+        </url>`);
+        })
+        .join('');
 
     return `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -146,16 +188,16 @@ export async function fetchBlogSitemap(
  * Service to handle Shopify Pages Sitemap
  */
 export async function fetchStaticSitemap(
-    storefront: any,
+    storefront: { query: (query: string, options: { variables: { after: string | null } }) => Promise<PagesQueryResponse> },
     baseUrl: string
 ): Promise<string> {
-    let allPages: any[] = [];
+    const allPages: Page[] = [];
     let hasNextPage = true;
     let cursor: string | null = null;
 
     // --- Loop until all pages are fetched ---
     while (hasNextPage) {
-        const { pages }: any = await storefront.query(PAGES_QUERY, {
+        const { pages }: PagesQueryResponse = await storefront.query(PAGES_QUERY, {
             variables: { after: cursor },
         });
 
@@ -166,7 +208,6 @@ export async function fetchStaticSitemap(
     }
 
     // --- Map to XML ---
-    
     const urls = allPages
         .map((page) => `
       <url>
