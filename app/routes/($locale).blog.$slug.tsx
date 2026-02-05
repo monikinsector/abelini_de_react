@@ -10,11 +10,19 @@ import type { ArticleItemFragment } from 'storefrontapi.generated';
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
 
 export const meta: Route.MetaFunction = ({ data }: { data: Route.LoaderData }) => {
+  console.log('sda',data);
   if (!data) return [{ title: 'Abelini | Blog' }];
   if (data.type === 'article') {
-    return [{ title: `Abelini | ${data.article.title ?? ''} article` }];
+    return [{ title: `Abelini | ${data.article.title ?? ''} article` },
+      { name: 'description', content: data?.article?.seo?.description },
+      { property: 'og:title', content: data?.article?.seo?.title },
+    ];
   }
-  return [{ title: `Abelini | ${data.selectedBlog?.title ?? 'Blog'}` }];
+  return [{ title: `Abelini | ${data.selectedBlog?.title ?? 'Blog'}` },
+    // { name: 'description', content: data?.article?.seo?.description },
+    // { property: 'og:title', content: data?.article?.seo?.title },
+  ];
+  
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -234,6 +242,10 @@ const BLOGS_HANDLES_QUERY = `#graphql
     blogs(first: 250) {
       nodes {
         handle
+        seo {
+          title
+          description
+        }
       }
     }
   }

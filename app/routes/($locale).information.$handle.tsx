@@ -4,7 +4,10 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {InformationContent} from '~/components/Information/InformationContent';
 
 export const meta: Route.MetaFunction = ({data}: {data: Route.LoaderData}) => {
-  return [{title: `Abelini | ${data?.page.title ?? ''}`}];
+  return [{title: `Abelini | ${data?.page.title ?? ''}`},
+    { name: 'description', content: data?.page?.seo?.description },
+    { property: 'og:title', content: data?.page?.seo?.title },
+  ];
 };
 
 export async function loader(args: Route.LoaderArgs) {
