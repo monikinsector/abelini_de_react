@@ -65,7 +65,7 @@ describe('Account route page', () => {
 describe('Account loader', () => {
   it('redirects to login when not logged in', async () => {
     const loader = AccountRoute.loader as (args: any) => Promise<any>;
-    const request = createRequest('http://test/account');
+    const request = createRequest('https://test/account');
     await expect(
       loader({
         context: { customerAccount: { isLoggedIn: () => Promise.resolve(false) } },
@@ -77,7 +77,7 @@ describe('Account loader', () => {
 
   it('redirects with encoded return_to when path has special chars', async () => {
     const loader = AccountRoute.loader as (args: any) => Promise<any>;
-    const request = createRequest('http://test/account/orders?foo=bar');
+    const request = createRequest('https://test/account/orders?foo=bar');
     await expect(
       loader({
         context: { customerAccount: { isLoggedIn: () => Promise.resolve(false) } },
@@ -92,7 +92,7 @@ describe('Account loader', () => {
     const loader = AccountRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
       context: { customerAccount: { isLoggedIn: () => Promise.resolve(true) } },
-      request: createRequest('http://test/account'),
+      request: createRequest('https://test/account'),
     });
     expect(result).toEqual({});
     expect(mockRedirect).not.toHaveBeenCalled();

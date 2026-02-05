@@ -75,7 +75,7 @@ describe('Address Form loader', () => {
   it('returns addresses and defaultAddress when no id in URL', async () => {
     const loader = AddressFormRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
-      request: createRequest('http://test/account/address-form'),
+      request: createRequest('https://test/account/address-form'),
       context: { customerAccount: {} },
     });
     expect(result).toEqual({ addresses: [], defaultAddress: null });
@@ -96,7 +96,7 @@ describe('Address Form loader', () => {
       phoneNumber: '+49123456789',
     };
     const result = await loader({
-      request: createRequest(`http://test/account/address-form?id=${addressId}`),
+      request: createRequest(`https://test/account/address-form?id=${addressId}`),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({
@@ -130,7 +130,7 @@ describe('Address Form loader', () => {
       phoneNumber: null,
     };
     const result = await loader({
-      request: createRequest(`http://test/account/address-form?id=${addressId}`),
+      request: createRequest(`https://test/account/address-form?id=${addressId}`),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({
@@ -150,7 +150,7 @@ describe('Address Form loader', () => {
   it('returns addressDetail null when address not in edges', async () => {
     const loader = AddressFormRoute.loader as (args: any) => Promise<any>;
     const result = await loader({
-      request: createRequest('http://test/account/address-form?id=gid://shopify/MailingAddress/99'),
+      request: createRequest('https://test/account/address-form?id=gid://shopify/MailingAddress/99'),
       context: {
         customerAccount: {
           query: jest.fn().mockResolvedValue({
@@ -182,7 +182,7 @@ describe('Address Form action', () => {
     formData.set('zoneCode', 'Berlin');
     formData.set('zip', '10115');
     const result = await action({
-      request: createRequest('http://test/account/address-form', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/address-form', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({
@@ -210,7 +210,7 @@ describe('Address Form action', () => {
     formData.set('zoneCode', 'Bavaria');
     formData.set('zip', '80331');
     const result = await action({
-      request: createRequest('http://test/account/address-form?id=gid://shopify/MailingAddress/1', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/address-form?id=gid://shopify/MailingAddress/1', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({
@@ -242,7 +242,7 @@ describe('Address Form action', () => {
     formData.set('zoneCode', 'Z');
     formData.set('zip', '1');
     await action({
-      request: createRequest('http://test/account/address-form?id=from-url', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/address-form?id=from-url', { method: 'POST', body: formData }),
       context: { customerAccount: { mutate } },
     });
     expect(mutate).toHaveBeenCalledWith(
@@ -264,7 +264,7 @@ describe('Address Form action', () => {
     formData.set('zoneCode', 'Berlin');
     formData.set('zip', '10115');
     const result = await action({
-      request: createRequest('http://test/account/address-form', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/address-form', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({
@@ -298,7 +298,7 @@ describe('Address Form action', () => {
     formData.set('zoneCode', 'Berlin');
     formData.set('zip', '10115');
     const result = await action({
-      request: createRequest('http://test/account/address-form', { method: 'POST', body: formData }),
+      request: createRequest('https://test/account/address-form', { method: 'POST', body: formData }),
       context: {
         customerAccount: {
           mutate: jest.fn().mockResolvedValue({
