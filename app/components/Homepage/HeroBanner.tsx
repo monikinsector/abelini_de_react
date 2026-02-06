@@ -33,7 +33,8 @@ const HeroBanner = ({ data }: { data: HeroBannerProps | null | undefined }) => {
                       <Link to={button_1_link} className="btn-black">{button_1_text}</Link>
                       {button_2_link && <Link to={button_2_link} className="btn-white">{button_2_text}</Link>}
               </div>
-              {terms_conditions_text && <p className="absolute bottom-2 right-2 text-muted font-thin tracking-wide text-[12px] whitespace-pre-line">{terms_conditions_text}</p>}
+              {terms_conditions_text && <p className="absolute bottom-6 right-2 text-muted font-thin tracking-wide text-p-10 whitespace-pre-line">{terms_conditions_text}</p>}
+              <Link to="/terms-of-use" className='absolute bottom-2 right-2 text-muted font-thin tracking-wide text-p-10 whitespace-pre-line'><sup>*</sup>T&C's Applied</Link>
               </div>
           </div>
         </div>
