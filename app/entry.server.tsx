@@ -87,7 +87,9 @@ export default async function handleRequest(
       'https://widget.trustpilot.com',
       'https://*.zendesk.com',
       'https://*.zdassets.com',
-    ],
+      'https://integrations.etrusted.com',
+      'https://cdn.shopify.com'
+    ]
   });
 
   const body = await renderToReadableStream(
