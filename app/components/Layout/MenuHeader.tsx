@@ -446,7 +446,7 @@ function MenuDropdown({ totalCols, data, leftBorderFromIndex, lastColDoubleSpace
         return (data?.links ?? []).map((d: HeaderLink, ixs: number) => {
           return (
             <Link key={d.name} to={d.link} className="flex items-center gap-2 py-[6px] ">
-              <Image src={d.image} alt={d.name} width={26} />
+              <Image src={d.image} alt={d.name} width={40} height={24} className="object-contain"/>
               <h3 className="text-p-14 font-regular text-muted">{d.name}</h3>
             </Link>
           )

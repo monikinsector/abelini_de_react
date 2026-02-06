@@ -124,6 +124,10 @@ export const dataForNavigation: DataForNavigation = {
       ],
       "cb-1": [
         {
+          type: "break",
+          sm: true
+        },
+        {
           type: "links_with_image",
           data: {
             links: [
@@ -854,12 +858,12 @@ export const menuItems = [
           type: "dropdown",
           children: [
             {
-              label: "Start with a Setting",
+              label: "Start With A Setting",
               image: "/assets/images/header/solitaire.avif",
               link: "/start-with-setting",
             },
             {
-              label: "Start with a Diamond",
+              label: "Start With A Diamond",
               image: "/assets/images/header/diamond.avif",
               link: "/choose-diamond",
             },
