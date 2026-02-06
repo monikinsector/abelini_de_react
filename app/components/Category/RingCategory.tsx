@@ -55,5 +55,5 @@ function RingCategory({ categories, urls, activeFilterIds }: { categories: RingC
         </div>
     );
 }
-
+ 
 export default RingCategory

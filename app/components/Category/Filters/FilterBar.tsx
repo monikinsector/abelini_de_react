@@ -401,4 +401,4 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
   );
 };
 
-export default FilterBar;
+export default FilterBar; 

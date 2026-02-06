@@ -2,7 +2,7 @@ import { Image } from "@shopify/hydrogen";
 import { useState } from "react";
 import type { StyleTypes } from "./filteroption.types";
 
-
+  
 interface FilterStyleListAccordionProps {
 	dynamicFilters: any[];
 	selectedFilters: { id: string; value: string }[];

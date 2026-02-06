@@ -56,4 +56,4 @@ const StylePanel = ({ onClose, activeFilter }: StylePanelProps) => {
   );
 };
 
-export default StylePanel;
+export default StylePanel; 

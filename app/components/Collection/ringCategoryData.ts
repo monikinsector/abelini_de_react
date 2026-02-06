@@ -1,4 +1,4 @@
-// This file maps open_cart_collection_id to an array of ring category objects
+// This file maps open_cart_collection_id to an array of ring category objects 
 export const ringCategoryData: Record<number, Array<{
   filter_id: number;
   filter_class: string;
