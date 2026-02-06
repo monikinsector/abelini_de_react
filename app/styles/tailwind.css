@@ -8,8 +8,6 @@
 
 @import "tailwindcss";
 
-/* @source "./cms-content-classes.txt"; */
-
 :root {
     --color-primary: #111111;
     --color-secondary: #626262;
