@@ -14,3 +14,9 @@ export const textReviews = {
     pipe: '|',
     reviews: 'reviews',
 };
+
+export const textInstagram = {
+    loading: 'Loading Feed...',
+    alt_instagram: 'Instagram',
+    instagram_account: '@abelinijewellery',
+}

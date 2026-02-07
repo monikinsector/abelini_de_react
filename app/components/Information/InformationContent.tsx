@@ -1,5 +1,5 @@
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Information/InformationBreadcrumb';
-
+import { textInformation } from './Data/information.data';
 interface InformationContentProps {
   page: {
     title: string;
@@ -14,8 +14,8 @@ interface InformationContentProps {
 export function InformationContent({page}: Readonly<InformationContentProps>) {
   const {title, body} = page;
   const breadcrumbItems: BreadcrumbItem[] = [
-      {label: 'Home', href: '/'},
-      {label: title, href: `/blog/${title}`},
+      {label: textInformation.breadcrumb_home, href: '/'},
+      {label: title, href: `/information/${title}`},
     ];
   return (
    <div className="page">

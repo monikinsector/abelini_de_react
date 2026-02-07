@@ -7,7 +7,7 @@ import { BlogCategories } from '~/components/Blog/BlogCategories';
 import { ArticleItem } from '~/components/Blog/ArticleItem';
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
 import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedResourceSection';
-
+import { textBlog } from '~/components/Blog/Data/blog.data';
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = () => {
@@ -72,8 +72,8 @@ function loadDeferredData({ context }: Route.LoaderArgs) {
 export default function Blogs() {
   const { blogs, articles } = useLoaderData<typeof loader>();
   const breadcrumbItems: BreadcrumbItem[] = [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
+    { label: textBlog.breadcrumb_home, href: '/' },
+    { label: textBlog.breadcrumb_blog, href: '/blog' },
   ];
   return (
     <>
@@ -87,7 +87,7 @@ export default function Blogs() {
         />
       </section>
       <section className='border-t-1 border-t-gray-300'>
-        <h1 className="lg:text-h2 text-h2-m text-primary mx-auto text-center my-6">ABELINI BLOG</h1>
+        <h1 className="lg:text-h2 text-h2-m text-primary mx-auto text-center my-6">{textBlog.blog_title}</h1>
       </section>
 
       {/* Articles Section */}
