@@ -9,34 +9,7 @@ import RingCategory from '~/components/Category/RingCategory';
 import { ringCategoryData } from '~/components/Collection/ringCategoryData';
 import ProductsAreaCollection from '~/components/Collection/ProductsAreaCollection';
 import { breadcrumbs } from '~/components/Category/Data/category.data';
-import type { Route } from '../+types/root';
-
-
-export async function loader({params}: Route.LoaderArgs) {
-  const {category, subcategory} = params;
-
-  console.log("This is the category", category)
-  console.log("This is the subcategory", subcategory)
-
-  // const response = await fetch(`https://design.abelini.com.au/swagger/documentation/api.php`, {
-  const response = await fetch(`https://design.abelini.com.au/swagger/api/get_collection_id.php`, {
-    method: "POST",
-    body: JSON.stringify({
-      handle: "gb",
-      filter_url: `${category}/${subcategory}`
-    }),
-    headers: {
-      "Authorization": `Bearer ${"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NTY4MDc4MTQsImlzcyI6Imh0dHBzOi8vd3d3LmFiZWxhbmUuY29tLyJ9.AbXweQhw3NbgAdJvedtubx8PM8ABEgybZfaZ6k_qZLA"}`,
-    }
-  })
-  const data = await response.json();
-
-  console.log("Data for the collection ID", data.data.shopify_id)
-
-  console.log("category", category)
-  console.log("subcategory", subcategory)
-  return {}
-}
+import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta = ({data}: {data: any}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
@@ -100,6 +73,7 @@ export async function loader(args: any) {
   // --- Get collection ID and filter_id from third-party API (single call) ---
   const { params } = args;
   const filter_url = `${params.category || ''}${params.subcategory ? '/' + params.subcategory : ''}`;
+  console.log("filter_url:", filter_url);
   const apiRes = await fetch('https://erp.abelini.com/shopify/api/get_collection_id.php', {
     method: 'POST',
     headers: {
@@ -112,13 +86,25 @@ export async function loader(args: any) {
     },
     body: JSON.stringify({ handle: 'gb', filter_url, filter_param: filterParam }),
   });
-  const apiJson = await apiRes.json();
-  if (!apiJson.status || !apiJson.data || !apiJson.data.shopify_id) {
-    console.log(apiJson.status);
-    console.log(apiJson.data);
-    // throw redirect('/404');
+  let apiJson;
+  if (!apiRes.ok) {
+    const text = await apiRes.text();
+    console.error('API response not OK:', apiRes.status, text);
+    throw new Error('API error: ' + text);
   }
-  console.log(apiJson);
+  try {
+    apiJson = await apiRes.json();
+  } catch (err) {
+    const text = await apiRes.text();
+    console.error('Failed to parse JSON:', err, text);
+    throw new Error('Invalid JSON from API: ' + text);
+  }
+  console.log('apiJson.status:', apiJson.status);
+  console.log('apiJson.data:', apiJson.data);
+  if (!apiJson.status || !apiJson.data || !apiJson.data.shopify_id) {
+    console.log('API JSON missing fields:', apiJson.status, apiJson.data);
+    throw new Error('API JSON missing required fields');
+  }
   let collectionId = apiJson.data.shopify_id;
   // Ensure collectionId is in GraphQL global ID format
   if (!collectionId.startsWith('gid://')) {
