@@ -1,5 +1,4 @@
 import { Image } from "@shopify/hydrogen";
-import type { StyleTypes } from "./filteroption.types";
 import { styles } from "./filteroption.data";
 
 interface StylePanelProps {
@@ -16,7 +15,7 @@ const StylePanel = ({ onClose, activeFilter }: StylePanelProps) => {
       <div className="px-5 py-6">
         <div className="flex flex-wrap gap-2">
           {hasOptions ?
-            styles[activeFilter!].map((style, index) => {
+            styles[activeFilter].map((style, index) => {
               return (
                 <div className="max-w-[90px] group mt-2 px-2 relative flex flex-col items-center cursor-pointer" key={style.label}>
                   {style.icon ? 

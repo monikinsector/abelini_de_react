@@ -1,12 +1,11 @@
 import { Image } from "@shopify/hydrogen";
 import { useState } from "react";
-import type { StyleTypes } from "./filteroption.types";
 
   
 interface FilterStyleListAccordionProps {
-	dynamicFilters: any[];
-	selectedFilters: { id: string; value: string }[];
-	onFilterChange: (filterId: string, value: string) => void;
+	readonly dynamicFilters: readonly any[];
+	readonly selectedFilters?: readonly { id: string; value: string }[];
+	readonly onFilterChange?: (filterId: string, value: string) => void;
 }
 
 function FilterStyleListAccordion({ dynamicFilters, selectedFilters = [], onFilterChange }: FilterStyleListAccordionProps) {
@@ -33,19 +32,15 @@ function FilterStyleListAccordion({ dynamicFilters, selectedFilters = [], onFilt
 							<ul className="space-y-2">
 								{filter.values
 									.filter((option: any) => {
-										if (
-											filter.label &&
-											filter.label.toLowerCase() === "metal"
-										) {
+										if (filter.label?.toLowerCase() === "metal") {
 											const name = option.metaobject.name?.toLowerCase() || "";
-											// console.log("name list", name);
 											return (
 												name.includes("9k") ||
 												name.includes("silver") ||
 												name.includes("platinum")
 											);
 										}
-										return option.metaobject && option.metaobject.code && option.metaobject.code.trim() !== "";
+										return option.metaobject?.code?.trim() !== "";
 									})
 									.slice(0, seeMore ? Infinity : 4)
 									.map((option: any, index: number) => {
@@ -56,7 +51,7 @@ function FilterStyleListAccordion({ dynamicFilters, selectedFilters = [], onFilt
 										? `${code}.svg`
 										: `${code}_100x50.png`;
 									const imgWidth = isMetalOrStoneType ? 20 : 40;
-									const imgHeight = isMetalOrStoneType ? 20 : 20;
+									const imgHeight = 20;
 									const isRadio = ["style", "metal", "stone type", "stonetype", "shape"].includes(label);
 									// Determine if this option is selected from selectedFilters
 									const filterId = filter.id || filter.label;
@@ -74,7 +69,7 @@ function FilterStyleListAccordion({ dynamicFilters, selectedFilters = [], onFilt
 											   {...Object.entries(option.metaobject)
 												   .filter(([k]) => k !== 'code')
 												   .reduce((acc, [k, v]) => {
-													   acc[`data-${k.replace(/([A-Z])/g, '-$1').toLowerCase()}`] = v;
+													   acc[`data-${k.replaceAll(/([A-Z])/g, '-$1').toLowerCase()}`] = v;
 													   return acc;
 												   }, {} as Record<string, any>)}
 										   >

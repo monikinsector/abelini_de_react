@@ -38,12 +38,8 @@ const ProductsAreaCollection = ({
   const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
   const currentCount = products.length;
 
-  // Prepare banner positions (keys as numbers)
-  const bannerPositions = banners ? Object.keys(banners).map(Number) : [];
-  // Helper to render banner HTML
-  // WARNING: This directly injects HTML from metafields. Ensure the source is trusted to avoid XSS.
   const renderBanner = (banner: any, key: string) => {
-    if (!banner || !banner.html_code) return null;
+    if (!banner?.html_code) return null;
     return (
       <div key={`banner-${key}`} className="collection-banner" dangerouslySetInnerHTML={{ __html: banner.html_code }} />
     );
@@ -83,11 +79,33 @@ const ProductsAreaCollection = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, [onLoadMore, products.length]);
 
+  // Enrich selectedFilters with metaobject if missing
+  const enrichedSelectedFilters = Array.isArray(selectedFilters)
+    ? selectedFilters.map(f => {
+        if (f.metaobject) return f;
+        // Try to find metaobject from filtersProp
+        let metaobject = undefined;
+        if (Array.isArray(filtersProp)) {
+          for (const filter of filtersProp) {
+            if (Array.isArray(filter.values)) {
+              const found = filter.values.find(v => v.metaobject && v.metaobject.id === f.value);
+              if (found && found.metaobject) {
+                metaobject = found.metaobject;
+                break;
+              }
+            }
+          }
+        }
+        return { ...f, metaobject };
+      })
+    : [];
+
   // Build active filter codes for stone_type, metal, shape
   const activeFilterCodes = { stone_type: undefined, metal: undefined, shape: undefined };
-  if (Array.isArray(selectedFilters)) {
-    selectedFilters.forEach(f => {
-      if (f.metaobject && f.metaobject.type && f.metaobject.code) {
+  // console.log("selectedFilters:", enrichedSelectedFilters);
+  if (Array.isArray(enrichedSelectedFilters)) {
+    enrichedSelectedFilters.forEach(f => {
+      if (f.metaobject?.type && f.metaobject?.code) {
         if (f.metaobject.type === 'stone_type') activeFilterCodes.stone_type = f.metaobject.code;
         if (f.metaobject.type === 'metal') activeFilterCodes.metal = f.metaobject.code;
         if (f.metaobject.type === 'shape') activeFilterCodes.shape = f.metaobject.code;
@@ -110,7 +128,7 @@ const ProductsAreaCollection = ({
             onSortChange={handleSortChange}
             totalCount={totalCount}
           />
-          {renderActiveFilters && renderActiveFilters()}
+          {renderActiveFilters?.()}
         </div>
       )}
 
@@ -148,14 +166,15 @@ const ProductsAreaCollection = ({
             const bannerPositions = banners ? Object.keys(banners).map(Number).sort((a, b) => a - b) : [];
             let maxGridSlot = products.length;
             let bannersToShow = bannerPositions.filter(pos => pos <= maxGridSlot);
-            for (let i = 0; i < bannersToShow.length; i++) {
+            for (const _ of bannersToShow) {
               maxGridSlot++;
               bannersToShow = bannerPositions.filter(pos => pos <= maxGridSlot);
             }
             const combined: Array<{ type: 'product' | 'banner'; data: any; key: string }> = [];
             let productIdx = 0;
             let nextBannerIdx = 0;
-            for (let slot = 1; productIdx < products.length || nextBannerIdx < bannersToShow.length; slot++) {
+            let slot = 1;
+            while (productIdx < products.length || nextBannerIdx < bannersToShow.length) {
               if (nextBannerIdx < bannersToShow.length && bannersToShow[nextBannerIdx] === slot) {
                 combined.push({ type: 'banner', data: (banners ? banners[bannersToShow[nextBannerIdx]] : undefined), key: `banner-${bannersToShow[nextBannerIdx]}` });
                 nextBannerIdx++;
@@ -163,11 +182,13 @@ const ProductsAreaCollection = ({
                 combined.push({ type: 'product', data: products[productIdx], key: `product-${products[productIdx].id}` });
                 productIdx++;
               }
+              slot++;
             }
             return combined.map((item) => {
               if (item.type === 'banner') {
                 return renderBanner(item.data, item.key);
               } else {
+                // console.log("activeFilterCodes:", activeFilterCodes);
                 return <ProductCardCollection key={item.key} product={item.data} activeFilterCodes={activeFilterCodes} />;
               }
             });
@@ -177,7 +198,7 @@ const ProductsAreaCollection = ({
       {/* Product count and load more button */}
       <div className="flex flex-col items-center justify-center py-8 relative">
         <div className="text-gray-600 text-sm mb-2">
-          {`You've viewed ${currentCount}${totalCount ? ` of ${totalCount}` : ''} Products`}
+          {`You've viewed ${currentCount}${totalCount ? ' of ' + totalCount : ''} Products`}
         </div>
         {onLoadMore && (
           <button

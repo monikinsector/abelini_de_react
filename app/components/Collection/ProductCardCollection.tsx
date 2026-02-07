@@ -1,4 +1,4 @@
-import React, {memo, useState, useMemo} from "react";
+import React, {memo, useState} from "react";
 import {Image} from "@shopify/hydrogen";
 import {Link} from "react-router";
 import {cn} from "~/lib/utils";
@@ -35,7 +35,7 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
   let initialMetal: string = Array.isArray(metals) && metals.length > 0 ? String(metals[0]) : '';
 
   // If activeFilterCodes is provided, use its code for default selection
-  if (typeof activeFilterCodes !== 'undefined') {
+  if (activeFilterCodes !== undefined) {
     if (activeFilterCodes.stone_type && stones.includes(activeFilterCodes.stone_type)) {
       initialStone = activeFilterCodes.stone_type;
     }
@@ -238,7 +238,7 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
   let counters = [];
   let variantIndex = -1;
   if (categoryImageCounterMetafield && variants.length) {
-    counters = categoryImageCounterMetafield.split(",").map((v: string) => parseInt(v.trim(),10));
+    counters = categoryImageCounterMetafield.split(",").map((v: string) => Number.parseInt(v.trim(), 10));
     variantIndex = variants.findIndex((variant: any) => variant.id === selectedVariant.id);
     if (variantIndex >= 0 && counters[variantIndex] > 0) {
       showFourth = true;
@@ -360,9 +360,18 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
                   "w-10 h-10 rounded-lg border overflow-hidden cursor-pointer transition-colors",
                   isActive ? "border-2 border-[#c9a96e]" : "border border-gray-200 hover:border-[#c9a96e]"
                 )}
+                role="button"
+                aria-pressed={isActive}
+                tabIndex={0}
                 onMouseEnter={() => setMainImageIndex(index)}
                 onFocus={() => setMainImageIndex(index)}
-                tabIndex={0}
+                onKeyDown={e => {
+                  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+                    setMainImageIndex(index);
+                  }
+                }}
+                onClick={() => setMainImageIndex(index)}
+                onTouchStart={() => setMainImageIndex(index)}
               >
                 <Image
                   src={thumb.endsWith('.avif') ? thumb : thumb + '?width=100&crop=center'}

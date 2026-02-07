@@ -25,12 +25,17 @@ function RingCategoryItem({ name, code, url, selected }: Readonly<{ name: string
 
 
 type RingCategoryType = {
-    name: string;
-    [key: string]: any;
+    readonly name: string;
+    readonly [key: string]: any;
 };
 
-function RingCategory({ categories, urls, activeFilterIds }: { categories: RingCategoryType[]; urls: string[]; activeFilterIds?: string[] }) {
-    // console.log(activeFilterIds);
+interface RingCategoryProps {
+    readonly categories: readonly RingCategoryType[];
+    readonly urls: readonly string[];
+    readonly activeFilterIds?: readonly string[];
+}
+
+function RingCategory({ categories, urls, activeFilterIds }: RingCategoryProps) {
     if (!categories || categories.length === 0) return null;
     const filtered = categories.filter(item => item.code && item.code.trim() !== '');
     if (filtered.length === 0) return null;

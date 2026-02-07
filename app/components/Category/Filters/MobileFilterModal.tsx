@@ -1,3 +1,41 @@
+  // Helper to get image properties
+  const getImageProps = (label: string, code: string) => {
+    let imgWidth = 40, imgHeight = 40, imageName = '', showImage = true, imageBorderRadius = undefined;
+    if (label === "style") {
+      imgWidth = 60;
+      imgHeight = 60;
+      imageName = `${code}-icon_200x200.avif`;
+      imageBorderRadius = "50%";
+    } else if (["metal", "stonetype", "stone type"].includes(label)) {
+      imageName = ["shape", "setting type"].includes(label)
+        ? `${code}.svg`
+        : `${code}_100x50.png`;
+    } else if (["shape", "setting type"].includes(label)) {
+      imgWidth = 30;
+      imgHeight = 30;
+      imageName = `${code}.svg`;
+    } else if (label === "by recipient") {
+      showImage = false;
+    } else {
+      imageName = `${code}_100x50.png`;
+    }
+    return { imgWidth, imgHeight, imageName, showImage, imageBorderRadius };
+  };
+
+  // Helper to get border properties
+  const getBorderProps = (label: string) => {
+    let borderClass = "border-1 border-gray-200 ";
+    let borderRadius = "rounded-full";
+    if (label === "style") {
+      borderRadius = "rounded-full";
+    }
+    if (["style", "metal", "stonetype", "stone type"].includes(label)) {
+      borderClass = "";
+    } else if (["shape", "setting type", "by recipient"].includes(label)) {
+      borderRadius = "rounded-[12px]";
+    }
+    return { borderClass, borderRadius };
+  };
 import { Image } from "@shopify/hydrogen";
 import { cn } from "~/lib/utils";
 
@@ -37,61 +75,30 @@ const MobileFilterModal = ({
     const optionValue = option.metaobject?.id || option.label;
     const isSelected = selections[filterId]?.includes(optionValue);
     const code = option.metaobject?.code?.toLowerCase?.() || option.label.toLowerCase();
-    if (!option.metaobject || !option.metaobject.code || option.metaobject.code.trim() === "") return null;
+    if (option.metaobject?.code?.trim() === "") return null;
     const label = filter.label ? filter.label.toLowerCase() : "";
-    let imgWidth = 40, imgHeight = 40, imageName = '';
-    let showImage = true;
-    if (label === "style") {
-      imgWidth = 60;
-      imgHeight = 60;
-      imageName = `${code}-icon_200x200.avif`;
-      showImage = true;
-    } else if (["metal", "stonetype", "stone type"].includes(label)) {
-      imgWidth = 40;
-      imgHeight = 40;
-      imageName = ["shape", "setting type"].includes(label)
-        ? `${code}.svg`
-        : `${code}_100x50.png`;
-    } else if (["shape", "setting type"].includes(label)) {
-      imgWidth = 30;
-      imgHeight = 30;
-      imageName = `${code}.svg`;
-    } else if (label === "by recipient") {
-      showImage = false;
-    } else {
-      // fallback for any other filter
-      imgWidth = 40;
-      imgHeight = 40;
-      imageName = `${code}_100x50.png`;
-    }
-    let borderClass = "border-1 border-gray-200 ";
-    let borderRadius = "rounded-full";
-    let imageBorderRadius = undefined;
-    if (label === "style") {
-      imageBorderRadius = "50%";
-    }
-    if (["style", "metal", "stonetype", "stone type"].includes(label)) {
-      borderClass = "";
-    } else if (["shape", "setting type"].includes(label)) {
-      borderClass = "border-1 border-gray-200 ";
-      borderRadius = "rounded-[12px]";
-    } else if (label === "by recipient") {
-      borderClass = "border-1 border-gray-200 ";
-      borderRadius = "rounded-[12px]";
-    }
+    const { imgWidth, imgHeight, imageName, showImage, imageBorderRadius } = getImageProps(label, code);
+    const { borderClass, borderRadius } = getBorderProps(label);
     // Add required attributes for filter_param logic
     const groupId = option.metaobject?.filter_group_id || option.metaobject?.group_id || option.metaobject?.groupId;
     const filterIdAttr = option.metaobject?.filter_id || option.metaobject?.id || option.metaobject?.filterId;
     return (
       <div
         key={option.id || option.label}
-        className={label === "style" ? "flex flex-col items-center mfv_wrpr" : "flex flex-col items-center mfv_wrpr"}
+        className="flex flex-col items-center mfv_wrpr"
         style={label === "style" ? { width: 65, minWidth: 65 } : {}}
         data-metaobject-id={option.metaobject?.id || ''}
         data-label={option.label}
         data-filter_group_id={groupId || ''}
         data-filter_id={filterIdAttr || ''}
+        role="button"
+        tabIndex={0}
         onClick={() => onOptionToggle(filterId, optionValue)}
+        onKeyDown={e => {
+          if (e.key === "Enter" || e.key === " ") {
+            onOptionToggle(filterId, optionValue);
+          }
+        }}
       >
         <div className={`h-14 w-14 flex justify-center items-center ${borderRadius} ${isSelected ? 'border-[#ef9000] selected_mfv border-2' : borderClass}`} style={label === "style" ? { width: 58, minWidth: 58, maxWidth: 58, height: 60, minHeight: 60, maxHeight: 60 } : {}}>
           {showImage ? (
@@ -161,19 +168,15 @@ const MobileFilterModal = ({
                 <div className="flex gap-2">
                   {filter.values
                     .filter((option: any) => {
-                      if (
-                        filter.label &&
-                        filter.label.toLowerCase() === "metal"
-                      ) {
+                      if (filter.label?.toLowerCase() === "metal") {
                         const name = option.metaobject.name?.toLowerCase() || "";
-                        // console.log("name mobile", name);
                         return (
                           name.includes("9k") ||
                           name.includes("silver") ||
                           name.includes("platinum")
                         );
                       }
-                      return option.metaobject && option.metaobject.code && option.metaobject.code.trim() !== "";
+                      return option.metaobject?.code?.trim() !== "";
                     })
                     .map((option: any) => renderOption(filter, option))}
                 </div>
@@ -192,11 +195,11 @@ const MobileFilterModal = ({
               selectedEls.forEach(el => {
                 const wrapper = el.closest(".mfv_wrpr");
                 if (wrapper) {
-                  let groupId = wrapper.getAttribute('data-filter_group_id');
+                  let groupId = wrapper.dataset.filterGroupId;
                   if(groupId) {
                     groupId = groupId.split(".")[0];
                   }
-                  const filterId = wrapper.getAttribute('data-filter_id');
+                  const filterId = wrapper.dataset.filterId;
                   if (groupId && filterId) {
                     filterParams.push(`${groupId}.${filterId}`);
                   }
@@ -225,12 +228,11 @@ const MobileFilterModal = ({
                 const json = await res.json();
                 const redirectUrl = json.redirect || json.url;
                 if (redirectUrl) {
-                  // window.location.assign(redirectUrl);
+                  window.location.assign(redirectUrl);
                 }
               } catch (err) {
-                // window.location.reload();
+                window.location.reload();
               }
-              // onApply();
               onClose();
             }}
             className="w-full py-4 bg-black text-white font-semibold rounded-full text-base"

@@ -1,12 +1,10 @@
 import React, { useState, lazy } from "react";
 import FilterDropdown from "./FilterDropdown";
-// import StylePanel from "./StylePanel";
 import { cn } from "~/lib/utils";
 import { Image } from "@shopify/hydrogen";
 import { Link } from "react-router";
 import SortDropdown from "./SortDropdown";
 import FilterStyleListAccordion from "./FilterStyleListAccordion";
-import type { StyleTypes } from "./filteroption.types";
 const MobileFilterModal = lazy(() => import('./MobileFilterModal'))
 
 
@@ -41,10 +39,40 @@ const viewTypes: Array<{ type: "list" | "grid", isVertical: boolean }> = [
 ]
 
 const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, onFilterChange, sortParam, onSortChange, totalCount }: FilterProps) => {
-  const [diamondType, setDiamondType] = useState(["Diamond"]);
-  const [activeFilter, setActiveFilter] = useState<string | null>(null);
-  const [activeFilterObj, setActiveFilterObj] = useState<any | null>(null);
-  const [selectedStyles, setSelectedStyles] = useState<string[]>(["Classic Solitaire"]);
+    const [activeFilter, setActiveFilter] = useState<string | null>(null);
+    const [activeFilterObj, setActiveFilterObj] = useState<{ id?: string; label?: string; values?: any[] } | null>(null);
+    const stoneTypeFilter = (filters || []).find(f => f.label && f.label.toLowerCase().includes('stone'));
+    let diamondLinks: Record<string, string> = {};
+    if (stoneTypeFilter && Array.isArray(stoneTypeFilter.values)) {
+      stoneTypeFilter.values.forEach((v: any) => {
+        if (v.label === 'Diamond' || v.label === 'Lab Grown Diamond') {
+          diamondLinks[v.label] = v.url || '';
+        }
+      });
+    }
+    const [diamondType, setDiamondType] = useState(["Lab Grown Diamond"]);
+
+    // Update diamondType when activeFilterObj or selectedFilters change
+    React.useEffect(() => {
+      // Default: Lab Grown Diamond
+      let shouldSelectDiamond = false;
+      if (
+        activeFilterObj &&
+        activeFilterObj.label &&
+        (activeFilterObj.label.toLowerCase() === 'stone_type' || activeFilterObj.label.toLowerCase() === 'stone type')
+      ) {
+        const selectedDiamond = selectedFilters && selectedFilters.find(
+          f => f.id === activeFilterObj.id && f.value === 'Diamond'
+        );
+        // console.log("selectedDiamond:", selectedDiamond);
+        if (selectedDiamond) {
+          shouldSelectDiamond = true;
+        }
+      }
+      setDiamondType(shouldSelectDiamond ? ["Diamond"] : ["Lab Grown Diamond"]);
+    }, [activeFilterObj, selectedFilters]);
+  
+  // Removed unused selectedStyles state per SonarCloud warning
   const [mobileModalOpen, setMobileModalOpen] = useState(false);
   // State for mobile filter selections
   const [mobileSelections, setMobileSelections] = useState<Record<string, string[]>>({});
@@ -125,14 +153,6 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
     setActiveFilterObj(null);
   };
 
-  const handleStyleToggle = (style: string) => {
-    setSelectedStyles((prev) =>
-      prev.includes(style)
-        ? prev.filter((s) => s !== style)
-        : [...prev, style]
-    );
-  };
-
   const toggleDiamondType = (toggleOption: string) => {
     setDiamondType((prev) =>
       prev.includes(toggleOption)
@@ -208,18 +228,34 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
 
         <div className="flex justify-between gap-2 mt-3">
           {filterToggleOptions.map((toggleOption, index) => (
-            <button
-              key={toggleOption}
-              onClick={() => toggleDiamondType(toggleOption)}
-              className={cn(
-                "px-6 py-1 md:min-w-[48%] rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
-                diamondType.includes(toggleOption)
-                  ? "text-[12px] border-black border-1 "
-                  : "text-[12px] bg-black text-white border-black border-1"
-              )}
-            >
-              {toggleOption}
-            </button>
+            diamondLinks[toggleOption] ? (
+              console.log(diamondType, toggleOption, "links"),
+              <Link
+                key={toggleOption}
+                to={diamondLinks[toggleOption]}
+                className={cn(
+                  "px-6 py-1 md:min-w-[48%] rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
+                  diamondType.includes(toggleOption)
+                    ? "text-[12px] border-black border-1 "
+                    : "text-[12px] bg-black text-white border-black border-1"
+                )}
+              >
+                {toggleOption}
+              </Link>
+            ) : (
+              <button
+                key={toggleOption}
+                onClick={() => toggleDiamondType(toggleOption)}
+                className={cn(
+                  "px-6 py-1 md:min-w-[48%] rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
+                  diamondType.includes(toggleOption)
+                    ? "text-[12px] border-black border-1 "
+                    : "text-[12px] bg-black text-white border-black border-1"
+                )}
+              >
+                {toggleOption}
+              </button>
+            )
           ))}
         </div>
 
@@ -233,18 +269,33 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
         <div className="flex justify-center py-4 flex-wrap bg-[#F8F4EF]">
           <div className="flex items-center gap-2 flex-wrap">
             {filterToggleOptions.map((toggleOption, index) => (
-              <button
-                key={toggleOption}
-                onClick={() => toggleDiamondType(toggleOption)}
-                className={cn(
-                  "px-6 py-1 rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
-                  diamondType.includes(toggleOption)
-                    ? "text-[12px] border-black border-1 "
-                    : "text-[12px] bg-black text-white border-black border-1"
-                )}
-              >
-                {toggleOption}
-              </button>
+              diamondLinks[toggleOption] ? (
+                <Link
+                  key={toggleOption}
+                  to={diamondLinks[toggleOption]}
+                  className={cn(
+                    "px-6 py-1 rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
+                    diamondType.includes(toggleOption)
+                      ? "text-[12px] border-black border-1 "
+                      : "text-[12px] bg-black text-white border-black border-1"
+                  )}
+                >
+                  {toggleOption}
+                </Link>
+              ) : (
+                <button
+                  key={toggleOption}
+                  onClick={() => toggleDiamondType(toggleOption)}
+                  className={cn(
+                    "px-6 py-1 rounded-full text-sm font-thin cursor-pointer transition-all duration-200",
+                    diamondType.includes(toggleOption)
+                      ? "text-[12px] border-black border-1 "
+                      : "text-[12px] bg-black text-white border-black border-1"
+                  )}
+                >
+                  {toggleOption}
+                </button>
+              )
             ))}
           </div>
         </div>
@@ -311,21 +362,19 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
                 activeFilterObj.values
                   .filter((option: any) => {
                     if (
-                      activeFilterObj.label &&
-                      activeFilterObj.label.toLowerCase() === "metal"
+                          activeFilterObj.label?.toLowerCase() === "metal"
                     ) {
                       const name = option.metaobject.name?.toLowerCase() || "";
-                      // console.log("name active", name);
                       return (
                         name.includes("9k") ||
                         name.includes("silver") ||
                         name.includes("platinum")
                       );
                     }
-                    return option.metaobject && option.metaobject.code && option.metaobject.code.trim() !== "";
+                    return option.metaobject?.code?.trim() !== "";
                   })
                   .map((option: any) => {
-                    const code = option.metaobject.code.toLowerCase();
+                    const code = option.metaobject?.code?.toLowerCase() || "";
                     const label = activeFilterObj.label ? activeFilterObj.label.toLowerCase() : "";
                     const isShapeOrSettingType = ["shape", "setting type"].includes(label);
                     const isMetalOrStoneType = ["metal", "stonetype", "stone type"].includes(label);
@@ -337,7 +386,7 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
                     const metaAttrs = Object.entries(option.metaobject)
                       .filter(([k]) => k !== 'code')
                       .reduce((acc, [k, v]) => {
-                        acc[`data-${k.replace(/([A-Z])/g, '-$1').toLowerCase()}`] = v;
+                        acc[`data-${k.replaceAll(/([A-Z])/g, '-$1').toLowerCase()}`] = v;
                         return acc;
                       }, {} as Record<string, any>);
                     // Check if this value is selected
@@ -355,7 +404,14 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
                         data-filter_group_id={groupId || ''}
                         data-filter_id={filterIdAttr || ''}
                         {...metaAttrs}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => handleSelectFilterValue(activeFilterObj.id, option.label, option.metaobject?.id)}
+                        onKeyDown={e => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            handleSelectFilterValue(activeFilterObj.id, option.label, option.metaobject?.id);
+                          }
+                        }}
                       >
                         <a href={option.url || ''}>
                           <div className={cn(
