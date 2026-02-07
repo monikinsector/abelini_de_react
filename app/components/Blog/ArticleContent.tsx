@@ -1,7 +1,7 @@
 import {Image} from '@shopify/hydrogen';
-import type {ArticleItemFragment} from 'storefrontapi.generated';
+import type {ArticleItemSlugFragment} from 'storefrontapi.generated';
 import {Link} from 'react-router';
-
+import { textBlog } from '~/components/Blog/Data/blog.data';
 interface RelatedArticle {
   id: string;
   title: string;
@@ -18,7 +18,7 @@ interface RelatedArticle {
   }
 }
 interface ArticleContentProps {
-  article: ArticleItemFragment & {
+  article: ArticleItemSlugFragment & {
     contentHtml: string;
     publishedAt: string;
   };
@@ -132,7 +132,7 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
 
         <div className="text-left">
           <p className="pb-3 text-p-14 font-bold">
-            Article written by {authordetails.name}
+            {textBlog.blog_written_by} {authordetails.name}
           </p>
 
           <p className="mb-3 text-p-14">
@@ -184,7 +184,7 @@ export function ArticleContent({article,relatedArticles}: Readonly<ArticleConten
       </div>
 
       <div className="justify-center m-0">
-        <h3 className="text-center w-full mb-4">You May Also Like To Read These</h3>
+        <h3 className="text-center w-full mb-4">{textBlog.blog_related_articles}</h3>
        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full justify-center">
         {relatedArticles.map((item) => {
           const relatedImage = item.thumbnailImage?.reference?.image;

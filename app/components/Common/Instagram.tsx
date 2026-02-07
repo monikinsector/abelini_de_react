@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {Image} from '@shopify/hydrogen';
+import { textInstagram } from './Data/common.data';
 
 const INSTAGRAM_DOMAIN = 'abelini-australia';
 
@@ -46,14 +47,14 @@ const Instagram: React.FC = ()  => {
         <h2 className="text-h3 font-bold text-primary my-6 tracking-wider text-center flex items-center justify-center gap-3">
           <Image
             src="/assets/images/icons/instagram.svg"
-            alt="Instagram"
+            alt={textInstagram.alt_instagram}
             width={30}
           />
-          @abelinijewellery
+          {textInstagram.instagram_account}
         </h2>
 
           {loading ? (
-            <div className="flex h-64 items-center justify-center text-gray-400">Loading Feed...</div>
+            <div className="flex h-64 items-center justify-center text-gray-400">{textInstagram.loading}</div>
           ) : (
             <div className="flex gap-2 items-center overflow-x-auto md:overflow-x-visible px-2 lg:px-0 lg:pr-8 [&::-webkit-scrollbar]:hidden"  >
                   {feed.map((item, index) => (
