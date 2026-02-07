@@ -7,6 +7,7 @@ import { BlogCategories } from '~/components/Blog/BlogCategories';
 import { BlogPaginatedResourceSection } from '~/components/Blog/BlogPaginatedResourceSection';
 import { ArticleItem } from '~/components/Blog/ArticleItem';
 import type { ArticleItemFragment } from 'storefrontapi.generated';
+import { textBlog } from '~/components/Blog/Data/blog.data';
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Blog/BlogBreadcrumb';
 
 export const meta: Route.MetaFunction = ({ data }: { data: Route.LoaderData }) => {
@@ -18,7 +19,7 @@ export const meta: Route.MetaFunction = ({ data }: { data: Route.LoaderData }) =
       { property: 'og:title', content: data?.article?.seo?.title },
     ];
   }
-  return [{ title: `Abelini | ${data.selectedBlog?.title ?? 'Blog'}` },
+  return [{ title: `Abelini | ${data.selectedBlog?.title ?? textBlog.blog_title}` },
     // { name: 'description', content: data?.article?.seo?.description },
     // { property: 'og:title', content: data?.article?.seo?.title },
   ];
