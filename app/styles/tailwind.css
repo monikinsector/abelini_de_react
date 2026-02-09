@@ -103,3 +103,6 @@ input.input-border {
 .toast-success {
     @apply text-[#155724] bg-[#d4edda] border-1 border-[#c3e6cb] rounded-[0.25rem] p-3 mb-4 text-[.8rem];
 }
+
+
+
