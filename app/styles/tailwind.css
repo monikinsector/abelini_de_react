@@ -7,6 +7,7 @@
 
 
 @import "tailwindcss";
+@source "./cms-content-classes.txt";
 
 :root {
     --color-primary: #111111;
@@ -16,6 +17,7 @@
     --color-quinary: #dee2e6;
     --color-bg-primary: #FCF4EC;
     --color-bg-secondary: #f6f6f6;
+    --color-bg-tertiary: #f5f0e8;
 }
 
 @theme {
@@ -29,6 +31,7 @@
     --color-quinary: var(--color-quinary);
     --color-bg-primary: var(--color-bg-primary);
     --color-bg-secondary: var(--color-bg-secondary);
+    --color-bg-tertiary: var(--color-bg-tertiary);
   
     /* ===============================
        FONT SIZES (Desktop)
