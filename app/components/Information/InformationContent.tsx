@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Breadcrumb, { type BreadcrumbItem } from '~/components/Information/InformationBreadcrumb';
 import { textInformation } from './Data/information.data';
-
 interface InformationContentProps {
   page: {
     title: string;
