@@ -26,9 +26,6 @@
   const getBorderProps = (label: string) => {
     let borderClass = "border-1 border-gray-200 ";
     let borderRadius = "rounded-full";
-    if (label === "style") {
-      borderRadius = "rounded-full";
-    }
     if (["style", "metal", "stonetype", "stone type"].includes(label)) {
       borderClass = "";
     } else if (["shape", "setting type", "by recipient"].includes(label)) {
@@ -228,10 +225,11 @@ const MobileFilterModal = ({
                 const json = await res.json();
                 const redirectUrl = json.redirect || json.url;
                 if (redirectUrl) {
-                  window.location.assign(redirectUrl);
+                  globalThis.location.assign(redirectUrl);
                 }
               } catch (err) {
-                window.location.reload();
+                console.error('fetchWriteUrl error:', err);
+                globalThis.location.reload();
               }
               onClose();
             }}

@@ -41,7 +41,7 @@ const viewTypes: Array<{ type: "list" | "grid", isVertical: boolean }> = [
 const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, onFilterChange, sortParam, onSortChange, totalCount }: FilterProps) => {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
     const [activeFilterObj, setActiveFilterObj] = useState<{ id?: string; label?: string; values?: any[] } | null>(null);
-    const stoneTypeFilter = (filters || []).find(f => f.label && f.label.toLowerCase().includes('stone'));
+    const stoneTypeFilter = (filters || []).find(f => f.label?.toLowerCase().includes('stone'));
     let diamondLinks: Record<string, string> = {};
     if (stoneTypeFilter && Array.isArray(stoneTypeFilter.values)) {
       stoneTypeFilter.values.forEach((v: any) => {
@@ -57,14 +57,12 @@ const FilterBar = ({ viewMode, setViewMode, isMobile, filters, selectedFilters, 
       // Default: Lab Grown Diamond
       let shouldSelectDiamond = false;
       if (
-        activeFilterObj &&
-        activeFilterObj.label &&
-        (activeFilterObj.label.toLowerCase() === 'stone_type' || activeFilterObj.label.toLowerCase() === 'stone type')
+        activeFilterObj?.label?.toLowerCase() === 'stone_type' ||
+        activeFilterObj?.label?.toLowerCase() === 'stone type'
       ) {
-        const selectedDiamond = selectedFilters && selectedFilters.find(
-          f => f.id === activeFilterObj.id && f.value === 'Diamond'
+        const selectedDiamond = selectedFilters?.find(
+          f => f.id === activeFilterObj?.id && f.value === 'Diamond'
         );
-        // console.log("selectedDiamond:", selectedDiamond);
         if (selectedDiamond) {
           shouldSelectDiamond = true;
         }

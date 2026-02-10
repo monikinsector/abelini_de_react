@@ -205,13 +205,7 @@ export async function loader(args: any) {
     collectionId = `gid://shopify/Collection/${collectionId}`;
   }
   let metaobjectIds = [];
-  if (apiJson?.data?.filter_id) {
-    if (typeof apiJson.data.filter_id === 'string') {
-      metaobjectIds = apiJson.data.filter_id.split(',').map(id => id.trim()).filter(Boolean);
-    } else if (Array.isArray(apiJson.data.filter_id)) {
-      metaobjectIds = apiJson.data.filter_id;
-    }
-  }
+  
   if (apiJson?.data?.filter_param) {
     const paramObj = apiJson.data.filter_param;
     if (typeof paramObj === 'object' && paramObj !== null) {
@@ -390,6 +384,15 @@ async function loadCriticalData({context, params, request, sortKey, reverse, fil
     if (!Number.isNaN(parsed)) {
       openCartCollectionId = parsed;
     }
+  }
+
+  let styleMetafield: string | undefined = undefined;
+  const styleMetafield_val = collection?.styleMetafield;
+  console.log("styleMetafield_val:", styleMetafield_val);
+  if (styleMetafield_val?.value) {
+    const parsed = styleMetafield_val.value; // Assuming style is a string, not a number. Adjust parsing if needed.
+      styleMetafield = parsed.toString();
+      console.log("styleMetafield:", styleMetafield);
   }
 
   async function fetchAllVariants(productId: string) {
@@ -937,6 +940,9 @@ const COLLECTION_QUERY = `#graphql
         value
       }
       bannersMetafield: metafield(namespace: "custom", key: "banners") {
+        value
+      }
+      styleMetafield: metafield(namespace: "custom", key: "style") {
         value
       }
       products(
