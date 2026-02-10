@@ -33,7 +33,7 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
   let initialShape: string = Array.isArray(shapes) && shapes.length > 0 ? String(shapes[0]) : '';
   let initialStone: string = Array.isArray(stones) && stones.length > 0 ? String(stones[0]) : '';
   let initialMetal: string = Array.isArray(metals) && metals.length > 0 ? String(metals[0]) : '';
-
+  console.log("Before Initial options:", { initialShape, initialStone, initialMetal });
   // If activeFilterCodes is provided, use its code for default selection
   if (activeFilterCodes !== undefined) {
     if (activeFilterCodes.stone_type && stones.includes(activeFilterCodes.stone_type)) {
@@ -46,6 +46,7 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
       initialShape = activeFilterCodes.shape;
     }
   }
+  console.log("After Initial options:", { initialShape, initialStone, initialMetal });
 
   const [selectedShape, setSelectedShape] = useState(initialShape);
   const [selectedStone, setSelectedStone] = useState(initialStone);
@@ -54,6 +55,7 @@ const ProductCardCollection = memo(({ product, activeFilterCodes }: ProductCardC
 
   // Update dropdowns when activeFilterCodes changes
   React.useEffect(() => {
+    console.log("activeFilterCodes changed:", activeFilterCodes);
     if (activeFilterCodes) {
       if (activeFilterCodes.stone_type && stones.includes(activeFilterCodes.stone_type)) {
         setSelectedStone(activeFilterCodes.stone_type);

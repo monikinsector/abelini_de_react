@@ -142,12 +142,12 @@ import {redirect, useLoaderData, useLocation} from 'react-router';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
 
 import Breadcrumb from '~/components/Common/Breadcrumb';
+import { breadcrumbs } from '~/components/Category/Data/category.data';
 import Hero from '~/components/Category/Hero';
 import AbeliniFeatures from '~/components/Category/AbeliniFeatures';
 import RingCategory from '~/components/Category/RingCategory';
 import { ringCategoryData } from '~/components/Collection/ringCategoryData';
 import ProductsAreaCollection from '~/components/Collection/ProductsAreaCollection';
-import { breadcrumbs } from '~/components/Category/Data/category.data';
 
 export const meta = ({data}: {data: any}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
@@ -216,7 +216,7 @@ export async function loader(args: any) {
       });
     }
   }
-  // metaobjectIds.push("190398496791");
+  // metaobjectIds.push("190388994071");
   // console.log("Metaobject IDs:", metaobjectIds);
   const { filters, metaobjectsResult } = await getMetaobjectFilters(metaobjectIds, args);
   args.filters = filters;
