@@ -167,7 +167,7 @@ export async function loader(args: any) {
 
   const { params } = args;
   const filter_url = `${params.category || ''}${params.subcategory ? '/' + params.subcategory : ''}`;
-  console.log("filter_url:", filter_url);
+  // console.log("filter_url:", filter_url);
   const swaggerApiUrl = args.context.env?.SWAGGER_API_URL;
   const swaggerApiAuth = args.context.env?.SWAGGER_API_AUTH;
   const apiRes = await fetch(`${swaggerApiUrl}api/get_collection_id.php`, {
@@ -196,6 +196,7 @@ export async function loader(args: any) {
   }
   console.log('apiJson.status:', apiJson.status);
   console.log('apiJson.data:', apiJson.data);
+  console.log('apiJson.data.filter_param:', apiJson.filter_param);
   if (!apiJson?.status || !apiJson?.data?.shopify_id) {
     console.log('API JSON missing fields:', apiJson.status, apiJson.data);
     throw redirect('/404');
@@ -208,15 +209,18 @@ export async function loader(args: any) {
   
   if (apiJson?.data?.filter_param) {
     const paramObj = apiJson.data.filter_param;
-    if (typeof paramObj === 'object' && paramObj !== null) {
-      Object.values(paramObj).forEach(id => {
-        if (typeof id === 'string' && id.trim() !== '') {
-          metaobjectIds.push(id.trim());
+    if (Array.isArray(paramObj)) {
+      paramObj.forEach(item => {
+        if (item && typeof item === 'object' && item.key === 'filter_id' && item.shopify_id) {
+          const shopifyId = String(item.shopify_id).trim();
+          if (shopifyId !== '') {
+            metaobjectIds.push(shopifyId);
+          }
         }
       });
     }
   }
-  // metaobjectIds.push("190388994071");
+  // metaobjectIds.push("190388994071","190387486743","190388305943");
   // console.log("Metaobject IDs:", metaobjectIds);
   const { filters, metaobjectsResult } = await getMetaobjectFilters(metaobjectIds, args);
   args.filters = filters;
@@ -386,14 +390,14 @@ async function loadCriticalData({context, params, request, sortKey, reverse, fil
     }
   }
 
-  let styleMetafield: string | undefined = undefined;
-  const styleMetafield_val = collection?.styleMetafield;
-  console.log("styleMetafield_val:", styleMetafield_val);
-  if (styleMetafield_val?.value) {
-    const parsed = styleMetafield_val.value; // Assuming style is a string, not a number. Adjust parsing if needed.
-      styleMetafield = parsed.toString();
-      console.log("styleMetafield:", styleMetafield);
-  }
+  // let styleMetafield: string | undefined = undefined;
+  // const styleMetafield_val = collection?.styleMetafield;
+  // console.log("styleMetafield_val:", styleMetafield_val);
+  // if (styleMetafield_val?.value) {
+  //   const parsed = styleMetafield_val.value; // Assuming style is a string, not a number. Adjust parsing if needed.
+  //     styleMetafield = parsed.toString();
+  //     console.log("styleMetafield:", styleMetafield);
+  // }
 
   async function fetchAllVariants(productId: string) {
     let variants = [];
